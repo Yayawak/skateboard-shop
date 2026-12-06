@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title th:text="${title}">Products</title></head>
+<body>
+<main layout:fragment="content" x-data="{ filters: true, sheet: false }">
+
+  <!-- Title row (Nike pattern) -->
+  <div class="container-x pt-8 md:pt-10">
+    <nav class="mb-3 text-xs text-concrete-500" aria-label="breadcrumb">
+      <a th:href="@{/}" class="hover:text-ink">หน้าแรก</a>
+      <th:block th:if="${parent != null}"> / <a th:href="@{/c/{s}(s=${parent.slug()})}" class="hover:text-ink" th:text="${parent.name()}">Parts</a></th:block>
+      <th:block th:if="${brand != null}"> / <a th:href="@{/brands}" class="hover:text-ink">แบรนด์</a></th:block>
+    </nav>
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-concrete-200 pb-5">
+      <div>
+        <p class="eyebrow" th:if="${eyebrow}" th:text="${eyebrow}">Sale</p>
+        <h1 class="display text-4xl md:text-6xl">
+          <span th:text="${title}">Wheels</span>
+          <span class="align-top font-sans text-base font-normal text-concrete-500 md:text-lg" th:text="|(${page.total()})|">(128)</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-medium hover:bg-concrete-100 lg:flex" @click="filters = !filters">
+          <span x-text="filters ? 'ซ่อนตัวกรอง' : 'แสดงตัวกรอง'">ซ่อนตัวกรอง</span>
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
+        <button class="btn-outline btn-sm lg:hidden" @click="sheet = true">ตัวกรอง</button>
+        <form th:action="${basePath}" method="get" id="sort-form" class="relative"
+              th:hx-get="${basePath}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change" hx-include="#filter-form">
+          <label for="sort" class="sr-only">เรียงตาม</label>
+          <select id="sort" name="sort" class="cursor-pointer appearance-none rounded-full border border-concrete-300 bg-white py-2 pl-4 pr-9 text-sm font-medium hover:border-ink">
+            <option value="featured" th:selected="${filter.sort().name() == 'FEATURED'}">เรียง: แนะนำ</option>
+            <option value="newest" th:selected="${filter.sort().name() == 'NEWEST'}">เรียง: ใหม่ล่าสุด</option>
+            <option value="price_asc" th:selected="${filter.sort().name() == 'PRICE_ASC'}">ราคา: ต่ำ → สูง</option>
+            <option value="price_desc" th:selected="${filter.sort().name() == 'PRICE_DESC'}">ราคา: สูง → ต่ำ</option>
+          </select>
+          <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs">▾</span>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-x flex gap-10 pt-6">
+    <!-- Filter sidebar (desktop) / bottom sheet (mobile) -->
+    <aside class="shrink-0 lg:w-60" x-show="filters" x-transition.opacity>
+      <div class="fixed inset-0 z-50 bg-ink/40 lg:hidden" x-show="sheet" x-cloak @click="sheet = false"></div>
+      <div class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[85vh] max-lg:overflow-y-auto max-lg:rounded-t-3xl max-lg:bg-white max-lg:p-6 lg:sticky lg:top-24"
+           :class="sheet ? '' : 'max-lg:hidden'">
+        <div class="mb-4 flex items-center justify-between lg:hidden">
+          <p class="display text-2xl">ตัวกรอง</p>
+          <button @click="sheet = false" class="rounded-full p-2 hover:bg-concrete-100">✕</button>
+        </div>
+        <form id="filter-form" th:action="${basePath}" method="get"
+              th:hx-get="${basePath}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change" hx-include="#sort-form"
+              class="space-y-6 text-sm">
+          <input th:if="${q != null}" type="hidden" name="q" th:value="${q}">
+
+          <div th:if="${!#lists.isEmpty(facets.subcategories())}">
+            <p class="mb-3 font-semibold">หมวดหมู่</p>
+            <ul class="space-y-2">
+              <li th:each="c : ${facets.subcategories()}">
+                <a th:href="@{/c/{s}(s=${c.slug()})}" class="hover:text-accent"
+                   th:classappend="${category != null and category.slug() == c.slug()} ? 'font-semibold text-accent'" th:text="${c.name()}">Wheels</a>
+              </li>
+            </ul>
+          </div>
+
+          <details th:if="${!#lists.isEmpty(facets.brands())}" open class="group border-t border-concrete-200 pt-5">
+            <summary class="mb-3 flex cursor-pointer list-none items-center justify-between font-semibold">
+              แบรนด์ <span th:if="${!#lists.isEmpty(filter.brands())}" class="text-accent" th:text="|(${#lists.size(filter.brands())})|"></span>
+              <span class="transition group-open:rotate-180">▾</span>
+            </summary>
+            <ul class="max-h-64 space-y-2.5 overflow-y-auto pr-1">
+              <li th:each="b : ${facets.brands()}">
+                <label class="flex cursor-pointer items-center gap-3">
+                  <input type="checkbox" name="brand" th:value="${b.value()}" th:checked="${#lists.contains(filter.brands(), b.value())}"
+                         class="h-4 w-4 rounded border-concrete-300 accent-ink">
+                  <span class="flex-1" th:text="${b.label()}">Spitfire</span>
+                  <span class="text-concrete-400" th:text="${b.count()}">4</span>
+                </label>
+              </li>
+            </ul>
+          </details>
+
+          <details th:if="${!#lists.isEmpty(facets.options())}" open class="group border-t border-concrete-200 pt-5">
+            <summary class="mb-3 flex cursor-pointer list-none items-center justify-between font-semibold">
+              <span th:text="${facets.optionLabel()}">ขนาด</span><span class="transition group-open:rotate-180">▾</span>
+            </summary>
+            <div class="grid grid-cols-3 gap-2">
+              <label th:each="o : ${facets.options()}" class="cursor-pointer">
+                <input type="checkbox" name="opt" th:value="${o.value()}" th:checked="${#lists.contains(filter.options(), o.value())}" class="peer sr-only">
+                <span class="block rounded-lg border border-concrete-300 py-2 text-center text-xs font-medium transition hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent"
+                      th:text="${o.label()}">8.25"</span>
+              </label>
+            </div>
+          </details>
+
+          <details open class="group border-t border-concrete-200 pt-5">
+            <summary class="mb-3 flex cursor-pointer list-none items-center justify-between font-semibold">ราคา<span class="transition group-open:rotate-180">▾</span></summary>
+            <div class="flex items-center gap-2">
+              <input type="number" name="min" min="0" step="100" placeholder="ต่ำสุด" th:value="${filter.minPrice()}" class="input px-3 py-2">
+              <span class="text-concrete-400">–</span>
+              <input type="number" name="max" min="0" step="100" placeholder="สูงสุด" th:value="${filter.maxPrice()}" class="input px-3 py-2">
+            </div>
+          </details>
+
+          <label class="flex cursor-pointer items-center justify-between border-t border-concrete-200 pt-5 font-semibold">
+            มีของพร้อมส่งเท่านั้น
+            <input type="checkbox" name="instock" value="true" th:checked="${filter.inStockOnly()}" class="peer sr-only">
+            <span class="relative h-6 w-11 rounded-full bg-concrete-300 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-ink peer-checked:after:translate-x-5"></span>
+          </label>
+
+          <a th:if="${filter.hasRefinements()}" th:href="${q != null} ? @{${basePath}(q=${q})} : ${basePath}" class="block text-center text-sm font-semibold underline underline-offset-4">ล้างตัวกรองทั้งหมด</a>
+          <button type="button" class="btn-primary btn-block lg:hidden" @click="sheet = false">ดูผลลัพธ์</button>
+          <noscript><button class="btn-primary btn-block">กรอง</button></noscript>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Results -->
+    <section class="min-w-0 flex-1" id="results" th:fragment="results">
+      <div class="htmx-dim">
+        <div th:if="${page.isEmpty()}" class="flex flex-col items-center gap-4 py-24 text-center">
+          <div class="h-32 w-32 opacity-60"><div th:replace="~{fragments/art :: art('wheel', 200, 'tile')}"></div></div>
+          <p class="display text-3xl">ไม่พบสินค้า</p>
+          <p class="text-concrete-600">ลองลดตัวกรอง หรือค้นหาด้วยคำอื่น</p>
+          <a th:href="@{/shop}" class="btn-primary">ดูสินค้าทั้งหมด</a>
+        </div>
+        <div id="grid" class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-3"
+             x-bind:class="filters ? 'xl:grid-cols-3' : 'xl:grid-cols-4'">
+          <th:block th:fragment="more">
+            <th:block th:each="p : ${page.items()}"><div th:replace="~{fragments/product-card :: card(${p})}"></div></th:block>
+            <div th:if="${page.hasNext()}" id="load-more-wrap" class="col-span-full flex justify-center pt-4">
+              <button class="btn-outline px-10" name="load-more"
+                      th:hx-get="${basePath}" hx-target="#load-more-wrap" hx-swap="outerHTML" hx-include="#filter-form, #sort-form"
+                      th:hx-vals="|{&quot;page&quot;: ${page.page() + 1}}|">
+                โหลดเพิ่ม <span class="text-concrete-400" th:text="|(${page.items().size() + page.page() * page.size()} / ${page.total()})|"></span>
+              </button>
+            </div>
+          </th:block>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

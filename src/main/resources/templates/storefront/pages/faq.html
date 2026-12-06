@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>คำถามที่พบบ่อย</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">FAQ</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">คำถามที่พบบ่อย</h1>
+      <h2>เลือกหน้ากว้างเด็คยังไง?</h2>
+      <ul>
+        <li><strong>7.75"–8.0"</strong> — สตรีท ฟลิปทริกง่าย เหมาะเท้าเล็กถึงกลาง</li>
+        <li><strong>8.125"–8.375"</strong> — ขนาดยอดนิยม เล่นได้ทั้งสตรีทและพาร์ค</li>
+        <li><strong>8.5" ขึ้นไป</strong> — ทรานซิชัน/บาวล์ ยืนมั่นคง เหมาะเท้าใหญ่ (US 10+)</li>
+      </ul>
+      <p>ทรัคควรกว้างใกล้เคียงเด็ค เช่น เด็ค 8.25" ใช้ Independent 144 / Thunder 147</p>
+      <h2>ล้อแข็งหรือนิ่มดี?</h2>
+      <p>ล้อ 99A–101A เหมาะสตรีทและพาร์คผิวเรียบ ล้อ 78A–90A นิ่ม ไถบนถนนขรุขระได้ดี (ครุยเซอร์)</p>
+      <h2>ทำไมต้องโอนภายใน 24 ชม.?</h2>
+      <p>เพราะระบบจองสินค้าให้คุณทันทีที่กดสั่ง สินค้าชิ้นนั้นจะไม่ถูกขายให้คนอื่น ถ้าไม่ชำระภายในเวลา ระบบจะคืนสินค้าเข้าสต็อกให้ลูกค้าคนถัดไป</p>
+      <h2>สลิปถูกปฏิเสธทำยังไง?</h2>
+      <p>ดูเหตุผลในหน้าคำสั่งซื้อ แล้วแนบสลิปใหม่ได้ทันที ระบบให้เวลาเพิ่มอีก 24 ชม. นับจากที่ร้านแจ้งปฏิเสธ</p>
+      <h2>ยกเลิกคำสั่งซื้อได้ไหม?</h2>
+      <p>ยกเลิกเองได้ก่อนร้านยืนยันการชำระเงิน หลังจากนั้นกรุณาติดต่อร้าน</p>
+    </article>
+  </div>
+</main>
+</body>
+</html>

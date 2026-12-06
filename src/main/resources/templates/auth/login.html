@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>เข้าสู่ระบบ</title></head>
+<body>
+<main layout:fragment="content" class="container-x py-10 md:py-16">
+  <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-concrete-200 md:grid-cols-2">
+    <div class="grip-texture relative hidden flex-col justify-between p-10 text-white md:flex">
+      <p class="display text-5xl leading-none">Welcome<br>back<span class="text-accent">.</span></p>
+      <div class="mx-auto my-6 h-56 w-56 -rotate-6"><div th:replace="~{fragments/art :: art('deck', 18, 'hero')}"></div></div>
+      <ul class="space-y-2 text-sm text-white/70">
+        <li>✓ ติดตามคำสั่งซื้อและเลขพัสดุ</li>
+        <li>✓ บันทึกที่อยู่ไว้ใช้ครั้งหน้า</li>
+        <li>✓ ตะกร้าเดียวกันทุกอุปกรณ์</li>
+      </ul>
+    </div>
+    <div class="p-6 sm:p-10">
+      <h1 class="display text-4xl">เข้าสู่ระบบ</h1>
+      <p th:if="${toCheckout}"
+         class="mt-2 text-sm text-concrete-600">เข้าสู่ระบบเพื่อชำระเงิน · ตะกร้าของคุณจะถูกเก็บไว้</p>
+
+      <div th:if="${param.error}" class="mt-6 rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger">อีเมลหรือรหัสผ่านไม่ถูกต้อง</div>
+      <div th:if="${param.logout}" class="mt-6 rounded-xl bg-concrete-100 px-4 py-3 text-sm">ออกจากระบบแล้ว</div>
+
+      <form th:action="@{/login}" method="post" class="mt-6 space-y-4">
+        <input type="hidden" name="redirect" th:value="${redirect}">
+        <div>
+          <label class="label" for="email">อีเมล</label>
+          <input id="email" name="email" type="email" autocomplete="email" required autofocus class="input">
+        </div>
+        <div x-data="{ show: false }">
+          <label class="label" for="password">รหัสผ่าน</label>
+          <div class="relative">
+            <input id="password" name="password" :type="show ? 'text' : 'password'" type="password" autocomplete="current-password" required class="input pr-16">
+            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-concrete-500" @click="show = !show" x-text="show ? 'ซ่อน' : 'แสดง'">แสดง</button>
+          </div>
+        </div>
+        <button class="btn-primary btn-block py-3.5">เข้าสู่ระบบ</button>
+      </form>
+      <p class="mt-6 text-center text-sm text-concrete-600">ยังไม่มีบัญชี?
+        <a th:href="@{/register(redirect=${redirect})}" class="font-semibold text-ink underline underline-offset-4">สมัครสมาชิก</a></p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

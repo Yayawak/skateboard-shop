@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>สต็อก</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">สต็อกสินค้า</h1></div>
+<div layout:fragment="content">
+  <form th:action="@{/admin/inventory}" method="get" class="mb-5 flex flex-wrap items-center gap-3">
+    <input type="search" name="q" th:value="${q}" placeholder="ชื่อ / แบรนด์ / SKU" class="input max-w-xs bg-white">
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="low" value="true" th:checked="${low}" class="h-4 w-4 accent-ink" onchange="this.form.submit()"> เฉพาะใกล้หมด</label>
+    <button class="btn-outline btn-sm">ค้นหา</button>
+  </form>
+  <div class="mb-3 flex flex-wrap gap-4 text-xs text-concrete-500">
+    <span><strong class="text-ink">มีในคลัง</strong> = ของจริงบนชั้น</span>
+    <span><strong class="text-ink">จอง</strong> = ลูกค้าสั่งแล้ว รอชำระ/ตรวจสลิป</span>
+    <span><strong class="text-ink">พร้อมขาย</strong> = มีในคลัง − จอง</span>
+  </div>
+  <div class="card overflow-x-auto">
+    <table class="table min-w-[800px]">
+      <thead><tr><th>สินค้า</th><th>SKU</th><th class="text-right">มีในคลัง</th><th class="text-right">จอง</th><th class="text-right">พร้อมขาย</th><th class="text-right">ทุน/ราคา</th><th></th></tr></thead>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" class="py-12 text-center text-concrete-400">ไม่พบรายการ</td></tr>
+        <tr th:each="r : ${rows}" th:classappend="${!r.active()} ? 'opacity-50'">
+          <td><p class="text-xs uppercase text-concrete-500" th:text="${r.brandName()}">Baker</p><p class="font-medium" th:text="${r.label()}">Deck · 8.25</p></td>
+          <td class="font-mono text-xs" th:text="${r.sku()}">SKU</td>
+          <td class="text-right" th:text="${r.onHand()}">6</td>
+          <td class="text-right text-concrete-500" th:text="${r.reserved()}">1</td>
+          <td class="text-right"><span class="badge" th:classappend="${r.available() <= 0} ? 'bg-danger-50 text-danger' : (${r.low()} ? 'bg-warn-50 text-warn' : 'bg-success-50 text-success')" th:text="${r.available()}">5</span></td>
+          <td class="whitespace-nowrap text-right text-xs text-concrete-500"><span th:text="${r.costPrice()?.display() ?: '—'}"></span> / <span th:text="${r.price().display()}"></span></td>
+          <td class="text-right"><a th:href="@{/admin/inventory/{id}(id=${r.variantId()})}" class="btn-outline btn-sm">รับเข้า / ปรับ</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

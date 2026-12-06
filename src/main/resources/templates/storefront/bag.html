@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/storefront}">
+<head><title>ตะกร้า</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-8 md:pt-12">
+  <h1 class="display mb-8 text-4xl md:text-6xl">Bag</h1>
+
+  <div th:if="${bagCapped}" class="mb-6 rounded-xl border border-warn/30 bg-warn-50 px-4 py-3 text-sm text-warn">
+    เรารวมตะกร้าของคุณแล้ว — บางรายการถูกปรับจำนวนตามสต็อกที่มีอยู่
+  </div>
+
+  <div id="bag-body" th:fragment="bagBody" class="htmx-dim">
+    <div th:if="${cart.isEmpty()}" class="flex flex-col items-center gap-5 py-20 text-center">
+      <div class="h-36 w-36 opacity-70"><div th:replace="~{fragments/art :: art('deck', 18, 'tile')}"></div></div>
+      <p class="display text-3xl">ตะกร้ายังว่าง</p>
+      <p class="text-concrete-600">เริ่มจากเด็คแผ่นใหม่ หรือของเข้าใหม่สัปดาห์นี้</p>
+      <div class="flex gap-3">
+        <a th:href="@{/c/decks}" class="btn-primary">ช้อปเด็ค</a>
+        <a th:href="@{/new}" class="btn-outline">ของเข้าใหม่</a>
+      </div>
+    </div>
+
+    <div th:unless="${cart.isEmpty()}" class="grid gap-10 lg:grid-cols-12">
+      <ul class="divide-y divide-concrete-200 border-y border-concrete-200 lg:col-span-8">
+        <li th:each="line : ${cart.lines()}" class="flex gap-4 py-6 sm:gap-6"
+            th:with="v=${line.variant()}">
+          <a th:href="@{/p/{s}(s=${v.productSlug()})}" class="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-concrete-50 sm:h-36 sm:w-36"
+             th:classappend="${!line.ok()} ? 'opacity-50'">
+            <img th:if="${v.imageKey() != null}" th:src="|/media/${v.imageKey()}|" alt="" class="h-full w-full object-cover">
+            <div th:if="${v.imageKey() == null}" class="h-full w-full p-3"><div th:replace="~{fragments/art :: art(${v.art()}, ${v.hue()}, 'card')}"></div></div>
+          </a>
+          <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wider text-concrete-500" th:text="${v.brandName()}">Baker</p>
+                <a th:href="@{/p/{s}(s=${v.productSlug()})}" class="font-medium hover:underline" th:text="${v.productName()}">Brand Logo Deck</a>
+                <p class="text-sm text-concrete-500" th:if="${v.optionLabel() != null}" th:text="${v.optionLabel()}">Width: 8.25"</p>
+                <p class="text-xs text-concrete-400" th:text="|SKU ${v.sku()}|">SKU</p>
+              </div>
+              <div class="text-right">
+                <p class="font-semibold" th:text="${line.lineTotal().display()}">฿2,190</p>
+                <p class="text-xs text-concrete-500" th:if="${line.quantity() > 1}" th:text="|${v.price().display()} / ชิ้น|"></p>
+                <p class="text-xs text-concrete-400 line-through" th:if="${v.compareAtPrice() != null and v.compareAtPrice().isGreaterThan(v.price())}"
+                   th:text="${v.compareAtPrice().times(line.quantity()).display()}"></p>
+              </div>
+            </div>
+
+            <p th:if="${line.issue().name() == 'SOLD_OUT'}" class="mt-2 text-sm font-medium text-danger">สินค้าหมดแล้ว — กรุณานำออกจากตะกร้า</p>
+            <p th:if="${line.issue().name() == 'UNAVAILABLE'}" class="mt-2 text-sm font-medium text-danger">สินค้านี้ปิดการขายแล้ว</p>
+            <p th:if="${line.issue().name() == 'INSUFFICIENT'}" class="mt-2 text-sm font-medium text-danger"
+               th:text="|เหลือเพียง ${line.maxQuantity()} ชิ้น — ปรับจำนวนก่อนชำระเงิน|">เหลือ 1 ชิ้น</p>
+
+            <div class="mt-auto flex items-center gap-4 pt-4">
+              <form th:action="@{/bag/items/{id}(id=${line.itemId()})}" method="post"
+                    th:hx-post="@{/bag/items/{id}(id=${line.itemId()})}" hx-target="#bag-body" hx-swap="outerHTML"
+                    class="flex items-center rounded-full border border-concrete-300" th:if="${line.issue().name() != 'UNAVAILABLE' and line.issue().name() != 'SOLD_OUT'}">
+                <button name="qty" th:value="${line.quantity() - 1}" class="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-concrete-100" aria-label="ลดจำนวน">−</button>
+                <span class="w-8 text-center text-sm font-semibold" th:text="${line.quantity()}">1</span>
+                <button name="qty" th:value="${line.quantity() + 1}" class="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-concrete-100 disabled:opacity-30"
+                        th:disabled="${line.quantity() >= line.maxQuantity()}" aria-label="เพิ่มจำนวน">+</button>
+              </form>
+              <form th:action="@{/bag/items/{id}/delete(id=${line.itemId()})}" method="post"
+                    th:hx-post="@{/bag/items/{id}/delete(id=${line.itemId()})}" hx-target="#bag-body" hx-swap="outerHTML">
+                <button class="text-sm text-concrete-500 underline underline-offset-4 hover:text-danger">ลบ</button>
+              </form>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <aside class="lg:col-span-4">
+        <div class="lg:sticky lg:top-28">
+          <h2 class="display mb-5 text-2xl">สรุป</h2>
+          <div class="mb-5 rounded-xl bg-concrete-50 p-4">
+            <p class="mb-2 text-sm" th:if="${freeRemaining.isPositive()}">อีก <strong th:text="${freeRemaining.display()}">฿310</strong> ได้ส่งฟรี</p>
+            <p class="mb-2 text-sm font-semibold text-success" th:unless="${freeRemaining.isPositive()}">✓ ได้สิทธิ์ส่งฟรีแล้ว</p>
+            <div class="h-1.5 overflow-hidden rounded-full bg-concrete-200"><div class="h-full rounded-full bg-accent transition-all" th:style="|width: ${freeProgress}%|"></div></div>
+          </div>
+          <dl class="space-y-3 text-sm">
+            <div class="flex justify-between"><dt class="text-concrete-600">ยอดสินค้า (<span th:text="${cart.itemCount()}">2</span> ชิ้น)</dt><dd th:text="${cart.subtotal().display()}">฿3,840</dd></div>
+            <div class="flex justify-between"><dt class="text-concrete-600">ค่าส่งโดยประมาณ</dt>
+              <dd th:text="${estimatedShipping.isZero()} ? 'ฟรี' : ${estimatedShipping.display()}">฿50</dd></div>
+            <div class="flex justify-between border-t border-concrete-200 pt-3 text-base font-semibold"><dt>รวม</dt><dd th:text="${estimatedTotal.display()}">฿3,890</dd></div>
+          </dl>
+          <a th:href="@{/checkout}" class="btn-primary btn-block mt-6 py-4 text-base"
+             th:classappend="${cart.hasIssues()} ? 'pointer-events-none opacity-40'"
+             th:attr="aria-disabled=${cart.hasIssues()}">ชำระเงิน</a>
+          <p th:if="${cart.hasIssues()}" class="mt-2 text-center text-xs text-danger">แก้ไขรายการที่มีปัญหาก่อนชำระเงิน</p>
+          <p sec:authorize="!isAuthenticated()" class="mt-3 text-center text-xs text-concrete-500">ระบบจะให้เข้าสู่ระบบก่อนชำระเงิน · ตะกร้าของคุณจะถูกเก็บไว้</p>
+          <div class="mt-6 space-y-2 text-xs text-concrete-500">
+            <p>💳 โอนเงิน / PromptPay — แนบสลิปหลังสั่งซื้อ</p>
+            <p>⏱ ระบบจองสินค้าให้ 24 ชม. หลังกดสั่งซื้อ</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<th:block th:fragment="bagBodyWithCount">
+  <div th:replace="~{:: bagBody}"></div>
+  <span th:replace="~{fragments/bag :: countOob(${bagCount})}"></span>
+</th:block>
+</body>
+</html>

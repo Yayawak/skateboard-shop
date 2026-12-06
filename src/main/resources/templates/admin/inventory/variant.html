@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title th:text="${row.sku()}">Variant</title></head>
+<body>
+<div layout:fragment="header" class="flex items-center gap-3">
+  <a th:href="@{/admin/inventory}" class="text-concrete-500 hover:text-ink">←</a>
+  <h1 class="truncate text-lg font-semibold" th:text="${row.label()}">Deck · 8.25</h1>
+</div>
+<div layout:fragment="content" class="space-y-6">
+  <section class="grid gap-4 sm:grid-cols-3">
+    <div class="card p-5"><p class="text-sm text-concrete-600">มีในคลัง</p><p class="font-display text-5xl" th:text="${row.onHand()}">6</p></div>
+    <div class="card p-5"><p class="text-sm text-concrete-600">ลูกค้าจองไว้</p><p class="font-display text-5xl text-concrete-400" th:text="${row.reserved()}">1</p></div>
+    <div class="card p-5" th:classappend="${row.low()} ? 'border-warn'"><p class="text-sm text-concrete-600">พร้อมขาย</p><p class="font-display text-5xl" th:classappend="${row.available() <= 0} ? 'text-danger'" th:text="${row.available()}">5</p>
+      <p class="text-xs text-concrete-500" th:text="|แจ้งเตือนเมื่อเหลือ ≤ ${row.threshold()}|"></p></div>
+  </section>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <form th:action="@{/admin/inventory/{id}/receive(id=${row.variantId()})}" method="post" class="card space-y-3 p-5">
+      <h2 class="font-semibold">📥 รับสินค้าเข้า</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="label" for="quantity">จำนวน</label><input id="quantity" name="quantity" type="number" min="1" required class="input"></div>
+        <div><label class="label" for="unitCost">ทุนต่อชิ้น (บาท)</label><input id="unitCost" name="unitCost" type="number" step="0.01" min="0" class="input" th:value="${row.costPrice()?.plain()}"></div>
+      </div>
+      <div><label class="label" for="note">หมายเหตุ</label><input id="note" name="note" class="input" placeholder="เช่น ล็อตใหม่จาก supplier"></div>
+      <button class="btn-primary">รับเข้า</button>
+    </form>
+    <form th:action="@{/admin/inventory/{id}/adjust(id=${row.variantId()})}" method="post" class="card space-y-3 p-5">
+      <h2 class="font-semibold">⚖️ ปรับสต็อก (นับใหม่ / ชำรุด)</h2>
+      <div><label class="label" for="delta">ปรับ + / − (ชิ้น)</label><input id="delta" name="delta" type="number" required class="input" placeholder="-1"></div>
+      <div><label class="label" for="reason">เหตุผล (บังคับ)</label><input id="reason" name="reason" required class="input" placeholder="เช่น นับสต็อกประจำเดือน / เด็คบิ่น"></div>
+      <p class="text-xs text-concrete-500">ปรับให้ต่ำกว่าจำนวนที่ลูกค้าจองไว้ไม่ได้</p>
+      <button class="btn-outline">ปรับสต็อก</button>
+    </form>
+  </div>
+
+  <section class="card overflow-x-auto">
+    <div class="border-b border-concrete-200 px-5 py-4"><h2 class="font-semibold">ประวัติการเคลื่อนไหว (50 ล่าสุด)</h2></div>
+    <table class="table min-w-[640px]">
+      <thead><tr><th>เวลา</th><th>ประเภท</th><th class="text-right">จำนวน</th><th class="text-right">คงเหลือหลัง</th><th>อ้างอิง</th></tr></thead>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(movements)}"><td colspan="5" class="py-10 text-center text-concrete-400">ยังไม่มีการเคลื่อนไหว</td></tr>
+        <tr th:each="m : ${movements}">
+          <td class="whitespace-nowrap text-xs" th:text="${@thaiTime.format(m.createdAt())}"></td>
+          <td><span class="badge bg-concrete-100" th:text="${m.type() == 'RECEIVE'} ? 'รับเข้า' : (${m.type() == 'SALE'} ? 'ขาย' : (${m.type() == 'ADJUST'} ? 'ปรับ' : 'คืนเข้าสต็อก'))">SALE</span></td>
+          <td class="text-right font-semibold" th:classappend="${m.delta() < 0} ? 'text-danger' : 'text-success'" th:text="${m.delta() > 0} ? |+${m.delta()}| : ${m.delta()}">-1</td>
+          <td class="text-right" th:text="${m.onHandAfter()}">5</td>
+          <td class="text-xs text-concrete-600">
+            <a th:if="${m.reference() != null and #strings.startsWith(m.reference(), 'SK-')}" th:href="@{/admin/orders/{n}(n=${m.reference()})}" class="font-mono link" th:text="${m.reference()}"></a>
+            <span th:unless="${m.reference() != null and #strings.startsWith(m.reference(), 'SK-')}" th:text="${m.reference()}"></span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>

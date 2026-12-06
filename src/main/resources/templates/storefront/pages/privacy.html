@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>นโยบายความเป็นส่วนตัว</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">Privacy</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">นโยบายความเป็นส่วนตัว</h1>
+      <p class="mt-4">ร้านเก็บข้อมูลเท่าที่จำเป็นต่อการขายและจัดส่งสินค้า ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</p>
+      <h2>ข้อมูลที่เก็บ</h2>
+      <ul>
+        <li>ชื่อ อีเมล เบอร์โทร และที่อยู่จัดส่ง — เพื่อจัดส่งและติดต่อเรื่องคำสั่งซื้อ</li>
+        <li>สลิปการโอน — เพื่อยืนยันการชำระเงิน เข้าถึงได้เฉพาะคุณและผู้ดูแลร้าน</li>
+        <li>คุกกี้ที่จำเป็น — การเข้าสู่ระบบและตะกร้าสินค้า (ไม่มีคุกกี้โฆษณา)</li>
+      </ul>
+      <h2>การเปิดเผยข้อมูล</h2>
+      <p>ร้านส่งชื่อ เบอร์โทร และที่อยู่ให้บริษัทขนส่งเพื่อจัดส่งเท่านั้น ไม่ขายหรือแบ่งปันข้อมูลให้บุคคลอื่น</p>
+      <h2>สิทธิของคุณ</h2>
+      <p>ขอดู แก้ไข หรือลบข้อมูลของคุณได้โดย <a class="link" th:href="@{/pages/contact}">ติดต่อร้าน</a></p>
+    </article>
+  </div>
+</main>
+</body>
+</html>

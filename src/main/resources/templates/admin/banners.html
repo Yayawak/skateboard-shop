@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>แบนเนอร์หน้าแรก</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">แบนเนอร์หน้าแรก (Hero)</h1></div>
+<div layout:fragment="content" class="grid gap-6 lg:grid-cols-5">
+  <section class="space-y-3 lg:col-span-3">
+    <div th:if="${#lists.isEmpty(banners)}" class="card p-10 text-center text-concrete-400">ยังไม่มีแบนเนอร์</div>
+    <div th:each="b : ${banners}" class="card flex items-center gap-4 p-4" th:classappend="${editing != null and editing.id() == b.id()} ? 'border-ink ring-1 ring-ink'">
+      <div class="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+           th:classappend="${b.theme() == 'ORANGE'} ? 'bg-accent text-white' : (${b.theme() == 'LIGHT'} ? 'concrete-texture' : 'grip-texture text-white')">
+        <img th:if="${b.imageKey() != null}" th:src="|/media/${b.imageKey()}|" alt="" class="h-full w-full object-cover">
+        <span th:if="${b.imageKey() == null}" class="px-2 text-center font-display text-sm uppercase leading-tight" th:text="${b.title()}">TITLE</span>
+      </div>
+      <div class="min-w-0 flex-1 text-sm">
+        <p class="text-xs uppercase text-concrete-500" th:text="${b.eyebrow()}">eyebrow</p>
+        <p class="font-semibold" th:text="${b.title()}">Title</p>
+        <p class="truncate text-concrete-500" th:text="${b.linkUrl()}">/c/decks</p>
+        <p class="text-xs"><span th:text="|ลำดับ ${b.sortOrder()}|"></span> · <span th:text="${b.active()} ? 'แสดงอยู่' : 'ซ่อน'" th:classappend="${b.active()} ? 'text-success' : 'text-concrete-400'"></span></p>
+      </div>
+      <div class="flex flex-col gap-1">
+        <a th:href="@{/admin/banners/{id}(id=${b.id()})}" class="btn-outline btn-sm">แก้ไข</a>
+        <form th:action="@{/admin/banners/{id}/delete(id=${b.id()})}" method="post" onsubmit="return confirm('ลบแบนเนอร์นี้?')"><button class="btn-ghost btn-sm w-full text-danger">ลบ</button></form>
+      </div>
+    </div>
+  </section>
+
+  <form th:action="@{/admin/banners}" method="post" enctype="multipart/form-data" class="card h-fit space-y-3 p-5 lg:col-span-2"
+        th:with="e=${editing}">
+    <h2 class="font-semibold" th:text="${e != null} ? 'แก้ไขแบนเนอร์' : '+ เพิ่มแบนเนอร์'">เพิ่ม</h2>
+    <input type="hidden" name="id" th:value="${e?.id()}">
+    <div><label class="label">หัวข้อเล็ก (eyebrow)</label><input name="eyebrow" class="input" th:value="${e?.eyebrow()}" placeholder="FALL ’26 DROP"></div>
+    <div><label class="label">หัวข้อใหญ่</label><input name="title" required class="input" th:value="${e?.title()}" placeholder="NEW DECKS JUST LANDED"></div>
+    <div><label class="label">คำอธิบาย</label><input name="subtitle" class="input" th:value="${e?.subtitle()}"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="label">ลิงก์</label><input name="linkUrl" class="input" th:value="${e?.linkUrl()}" placeholder="/c/decks"></div>
+      <div><label class="label">ข้อความปุ่ม</label><input name="ctaLabel" class="input" th:value="${e?.ctaLabel()}" placeholder="ช้อปเลย"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="label">ธีม</label>
+        <select name="theme" class="input">
+          <option value="DARK" th:selected="${e?.theme() == 'DARK'}">เข้ม (grip)</option>
+          <option value="ORANGE" th:selected="${e?.theme() == 'ORANGE'}">ส้ม</option>
+          <option value="LIGHT" th:selected="${e?.theme() == 'LIGHT'}">สว่าง (concrete)</option>
+        </select></div>
+      <div><label class="label">ลำดับ</label><input name="sortOrder" type="number" class="input" th:value="${e != null} ? ${e.sortOrder()} : 0"></div>
+    </div>
+    <div><label class="label">YouTube URL (ไม่บังคับ)</label><input name="videoUrl" class="input" th:value="${e?.videoUrl()}" placeholder="https://youtu.be/…"></div>
+    <div><label class="label">รูปพื้นหลัง (ไม่บังคับ)</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="text-sm"></div>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="active" value="true" th:checked="${e == null or e.active()}" class="h-4 w-4 accent-ink"> แสดงบนหน้าแรก</label>
+    <div class="flex gap-2"><button class="btn-primary flex-1">บันทึก</button><a th:if="${e != null}" th:href="@{/admin/banners}" class="btn-outline">ยกเลิก</a></div>
+  </form>
+</div>
+</body>
+</html>

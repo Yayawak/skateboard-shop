@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>โปรไฟล์</title></head>
+<body>
+<main layout:fragment="content" class="container-x max-w-5xl pt-8 md:pt-12">
+  <div th:replace="~{fragments/account :: nav}"></div>
+  <div class="grid gap-6 md:grid-cols-2">
+    <form th:action="@{/account/profile}" method="post" class="card space-y-4 p-6">
+      <h2 class="text-lg font-semibold">ข้อมูลส่วนตัว</h2>
+      <div>
+        <label class="label">อีเมล</label>
+        <input class="input bg-concrete-50 text-concrete-500" th:value="${user.email()}" disabled>
+      </div>
+      <div>
+        <label class="label" for="fullName">ชื่อ-นามสกุล</label>
+        <input id="fullName" name="fullName" class="input" th:value="${user.fullName()}" required>
+      </div>
+      <div>
+        <label class="label" for="phone">เบอร์โทร</label>
+        <input id="phone" name="phone" type="tel" class="input" th:value="${user.phone()}">
+      </div>
+      <button class="btn-primary">บันทึก</button>
+    </form>
+    <form th:action="@{/account/password}" method="post" class="card space-y-4 p-6">
+      <h2 class="text-lg font-semibold">เปลี่ยนรหัสผ่าน</h2>
+      <div>
+        <label class="label" for="currentPassword">รหัสผ่านปัจจุบัน</label>
+        <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" class="input" required>
+      </div>
+      <div>
+        <label class="label" for="newPassword">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label>
+        <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" class="input" required>
+      </div>
+      <button class="btn-outline">เปลี่ยนรหัสผ่าน</button>
+    </form>
+  </div>
+  <p class="mt-6 text-sm text-concrete-500" th:text="|เป็นสมาชิกตั้งแต่ ${@thaiTime.date(user.createdAt())}|">สมาชิก</p>
+</main>
+</body>
+</html>

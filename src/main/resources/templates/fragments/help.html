@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Sidebar for content pages (FR-CMS-01) -->
+<nav th:fragment="nav" class="space-y-1 text-sm" aria-label="ช่วยเหลือ">
+  <p class="eyebrow mb-3">ช่วยเหลือ</p>
+  <a th:each="item : ${ {'how-to-order:วิธีสั่งซื้อ & ชำระเงิน', 'shipping:การจัดส่ง & คืนสินค้า', 'faq:คำถามที่พบบ่อย', 'contact:ติดต่อร้าน', 'about:เกี่ยวกับเรา', 'privacy:นโยบายความเป็นส่วนตัว', 'terms:เงื่อนไขการใช้บริการ'} }"
+     th:with="slug=${#strings.substringBefore(item, ':')}, label=${#strings.substringAfter(item, ':')}"
+     th:href="@{/pages/{s}(s=${slug})}"
+     class="block rounded-lg px-3 py-2 hover:bg-concrete-100"
+     th:classappend="${page == slug} ? 'bg-ink font-semibold text-white hover:bg-ink'" th:text="${label}">วิธีสั่งซื้อ</a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>คำสั่งซื้อของฉัน</title></head>
+<body>
+<main layout:fragment="content" class="container-x max-w-5xl pt-8 md:pt-12">
+  <div th:replace="~{fragments/account :: nav}"></div>
+
+  <div class="mb-6 flex flex-wrap gap-2">
+    <a th:href="@{/account/orders}" class="chip" th:classappend="${group == null} ? 'chip-active'">ทั้งหมด</a>
+    <a th:href="@{/account/orders(group='active')}" class="chip" th:classappend="${group == 'active'} ? 'chip-active'">กำลังดำเนินการ</a>
+    <a th:href="@{/account/orders(group='done')}" class="chip" th:classappend="${group == 'done'} ? 'chip-active'">สำเร็จ</a>
+    <a th:href="@{/account/orders(group='cancelled')}" class="chip" th:classappend="${group == 'cancelled'} ? 'chip-active'">ยกเลิก</a>
+  </div>
+
+  <div th:if="${page.isEmpty()}" class="flex flex-col items-center gap-4 rounded-3xl bg-concrete-50 py-20 text-center">
+    <div class="h-24 w-24 opacity-70"><div th:replace="~{fragments/art :: art('wheel', 20, 'tile')}"></div></div>
+    <p class="display text-3xl">ยังไม่มีคำสั่งซื้อ</p>
+    <a th:href="@{/new}" class="btn-primary">เริ่มช้อป</a>
+  </div>
+
+  <ul class="space-y-4" th:unless="${page.isEmpty()}">
+    <li th:each="o : ${page.items()}">
+      <a th:href="@{/account/orders/{n}(n=${o.orderNumber()})}" class="card flex flex-col gap-4 p-5 transition hover:border-ink sm:flex-row sm:items-center">
+        <div class="flex -space-x-3">
+          <div th:each="t : ${o.thumbs()}" class="h-16 w-16 overflow-hidden rounded-xl border-2 border-white bg-concrete-50">
+            <img th:if="${t.imageKey() != null}" th:src="|/media/${t.imageKey()}|" alt="" class="h-full w-full object-cover">
+            <div th:if="${t.imageKey() == null}" class="h-full w-full p-1.5"><div th:replace="~{fragments/art :: art(${t.art()}, ${t.hue()}, 'card')}"></div></div>
+          </div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="font-semibold" th:text="${o.orderNumber()}">SK-…</p>
+            <span th:replace="~{fragments/status :: badge(${o.status()})}"></span>
+          </div>
+          <p class="mt-1 text-sm text-concrete-500">
+            <span th:text="${@thaiTime.format(o.placedAt())}">29 ต.ค.</span> · <span th:text="${o.itemCount()}">2</span> ชิ้น
+            <th:block th:if="${o.status().name() == 'PENDING_PAYMENT' and o.paymentDueAt() != null}">
+              · <span class="font-semibold text-accent" th:text="|เหลือเวลาชำระ ${@thaiTime.remaining(o.paymentDueAt())}|"></span>
+            </th:block>
+          </p>
+        </div>
+        <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+          <p class="font-semibold" th:text="${o.total().display()}">฿3,840</p>
+          <span th:if="${o.status().name() == 'PENDING_PAYMENT'}" class="btn-accent btn-sm">ชำระเงิน</span>
+          <span th:unless="${o.status().name() == 'PENDING_PAYMENT'}" class="text-sm text-concrete-500">ดูรายละเอียด →</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <nav th:if="${page.totalPages() > 1}" class="mt-8 flex justify-center gap-2">
+    <a th:if="${page.page() > 0}" th:href="@{/account/orders(group=${group}, page=${page.page() - 1})}" class="btn-outline btn-sm">← ก่อนหน้า</a>
+    <span class="px-3 py-2 text-sm text-concrete-500" th:text="|${page.page() + 1} / ${page.totalPages()}|">1 / 2</span>
+    <a th:if="${page.hasNext()}" th:href="@{/account/orders(group=${group}, page=${page.page() + 1})}" class="btn-outline btn-sm">ถัดไป →</a>
+  </nav>
+</main>
+</body>
+</html>

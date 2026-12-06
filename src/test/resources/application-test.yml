@@ -1,0 +1,12 @@
+shop:
+  storage:
+    root: target/test-uploads
+  admin:
+    email: ""
+spring:
+  thymeleaf:
+    cache: true
+logging:
+  level:
+    com.skateshop: WARN
+    org.testcontainers: WARN

@@ -1,0 +1,143 @@
+/*
+ * "Concrete & Safety Orange" design system (docs/08 §1).
+ * Build:  make css   (or make css-watch while developing)
+ * Output: src/main/resources/static/css/app.css — committed, so the app runs without Node.
+ */
+@import "tailwindcss";
+
+@source "../resources/templates";
+@source "../java";
+
+@theme {
+  --color-ink: #111111;
+  --color-paper: #ffffff;
+  --color-concrete-50: #f5f5f3;
+  --color-concrete-100: #ececE8;
+  --color-concrete-200: #d9d9d4;
+  --color-concrete-300: #bfbfb8;
+  --color-concrete-400: #a3a39c;
+  --color-concrete-500: #7c7c75;
+  --color-concrete-600: #5f5f59;
+  --color-concrete-800: #2b2b28;
+  --color-accent: #ff5a1f;
+  --color-accent-dark: #e04a12;
+  --color-accent-50: #fff1ea;
+  --color-success: #1f9d55;
+  --color-success-50: #e9f7ef;
+  --color-danger: #d93025;
+  --color-danger-50: #fdecea;
+  --color-warn: #b7791f;
+  --color-warn-50: #fdf6e7;
+
+  --font-display: "Anton", "Oswald", Impact, "Arial Narrow", sans-serif;
+  --font-sans: "IBM Plex Sans Thai", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-up: fade-up 0.35s ease-out both;
+  --animate-marquee: marquee 28s linear infinite;
+
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  ::selection { background: var(--color-accent); color: white; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  [x-cloak] { display: none !important; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+}
+
+/* Base utilities that other component classes @apply (Tailwind v4 needs @utility for that). */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility sticker {
+  @apply inline-block -rotate-3 rounded-sm px-2 py-0.5 font-display text-[13px] uppercase tracking-wide shadow-sm;
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12; }
+
+  .display { @apply font-display uppercase leading-[0.92] tracking-[0.01em]; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.06em] text-concrete-600; }
+
+  .btn-primary { @apply btn bg-ink text-white hover:bg-concrete-800; }
+  .btn-accent { @apply btn bg-accent text-white hover:bg-accent-dark; }
+  .btn-outline { @apply btn border border-concrete-300 bg-white text-ink hover:border-ink; }
+  .btn-ghost { @apply btn px-3 text-ink hover:bg-concrete-100; }
+  .btn-danger { @apply btn border border-danger/30 bg-white text-danger hover:bg-danger-50; }
+  .btn-sm { @apply px-4 py-2 text-xs; }
+  .btn-block { @apply w-full; }
+
+  .link { @apply underline decoration-concrete-300 underline-offset-4 hover:decoration-accent; }
+
+  .input { @apply w-full rounded-lg border border-concrete-300 bg-white px-4 py-3 text-sm outline-none transition
+           placeholder:text-concrete-400 focus:border-ink focus:ring-2 focus:ring-ink/10; }
+  .input-error { @apply border-danger focus:border-danger focus:ring-danger/10; }
+  .label { @apply mb-1.5 block text-sm font-medium; }
+  .field-error { @apply mt-1 text-xs text-danger; }
+
+  .card { @apply rounded-2xl border border-concrete-200 bg-white; }
+
+  /* skate-sticker badges on product cards */
+  .sticker-new { @apply sticker bg-ink text-white; }
+  .sticker-sale { @apply sticker bg-accent text-white; }
+  .sticker-low { @apply sticker rotate-2 bg-white text-accent ring-1 ring-accent; }
+  .sticker-out { @apply sticker rotate-0 bg-concrete-200 text-concrete-600; }
+
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-concrete-300 px-3.5 py-1.5 text-sm transition hover:border-ink; }
+  .chip-active { @apply border-ink bg-ink text-white; }
+
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+
+  .size-btn { @apply relative flex h-12 items-center justify-center rounded-lg border border-concrete-300 bg-white text-sm font-medium transition
+              hover:border-ink; }
+  .size-btn-active { @apply border-ink ring-1 ring-ink; }
+  .size-btn-out { @apply cursor-not-allowed text-concrete-400 line-through hover:border-concrete-300; }
+
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-concrete-200 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-concrete-600; }
+  .table td { @apply border-b border-concrete-100 px-4 py-3 align-middle; }
+  .table tbody tr:hover { @apply bg-concrete-50; }
+
+  .prose-shop h2 { @apply mt-10 mb-3 font-display text-2xl uppercase; }
+  .prose-shop h3 { @apply mt-6 mb-2 text-base font-semibold; }
+  .prose-shop p, .prose-shop li { @apply leading-relaxed text-concrete-800; }
+  .prose-shop ul { @apply list-disc space-y-1 pl-5; }
+  .prose-shop ol { @apply list-decimal space-y-1 pl-5; }
+
+  /* subtle concrete texture for hero / tiles without photos */
+  .concrete-texture {
+    background-color: var(--color-concrete-100);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgb(0 0 0 / 0.035) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 70% 80%, rgb(0 0 0 / 0.03) 0 1px, transparent 1.5px);
+    background-size: 7px 7px, 11px 11px;
+  }
+  .grip-texture {
+    background-color: #161616;
+    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+}
+
+/* HTMX loading states */
+.htmx-indicator { opacity: 0; transition: opacity 150ms; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+.htmx-request.htmx-dim, .htmx-request .htmx-dim { opacity: 0.45; transition: opacity 150ms; }
+
+/* hide scrollbar for horizontal carousels */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

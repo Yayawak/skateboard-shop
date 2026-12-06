@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>เกี่ยวกับเรา</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">About</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">เกี่ยวกับเรา</h1>
+      <p class="mt-4 text-lg">ร้านสเก็ตบอร์ดเล็ก ๆ ที่สต็อกของจริง แพ็กเอง ส่งเอง และไถเองทุกเย็น</p>
+      <h2>ทำไมถึงซื้อกับเรา</h2>
+      <ul>
+        <li>ของทุกชิ้นอยู่ในสต็อกร้าน — สถานะ "มีของ" คือมีจริง</li>
+        <li>ระบบจองสินค้าทันทีที่กดสั่งซื้อ ไม่มีการขายชิ้นเดียวให้สองคน</li>
+        <li>แพ็กเด็คด้วยกล่องยาวกันกระแทกทุกแผ่น</li>
+        <li>มีแบรนด์ร้านของตัวเอง ออกแบบและผลิตในไทย</li>
+      </ul>
+    </article>
+  </div>
+</main>
+</body>
+</html>

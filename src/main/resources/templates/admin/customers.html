@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>ลูกค้า</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">ลูกค้า <span class="text-concrete-400" th:text="|(${customers.totalElements})|"></span></h1></div>
+<div layout:fragment="content">
+  <div class="card overflow-x-auto">
+    <table class="table min-w-[640px]">
+      <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เบอร์</th><th>สมัครเมื่อ</th><th></th></tr></thead>
+      <tbody>
+        <tr th:if="${customers.isEmpty()}"><td colspan="5" class="py-12 text-center text-concrete-400">ยังไม่มีลูกค้า</td></tr>
+        <tr th:each="c : ${customers.content}">
+          <td class="font-medium" th:text="${c.fullName()}">Jay</td>
+          <td th:text="${c.email()}">email</td>
+          <td th:text="${c.phone() ?: '—'}">081</td>
+          <td class="text-xs text-concrete-500" th:text="${@thaiTime.date(c.createdAt())}"></td>
+          <td class="text-right"><a th:href="@{/admin/orders(q=${c.email()})}" class="btn-ghost btn-sm">คำสั่งซื้อ →</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <nav th:if="${customers.totalPages > 1}" class="mt-6 flex items-center justify-center gap-2 text-sm">
+    <a th:if="${customers.hasPrevious()}" th:href="@{/admin/customers(page=${customers.number - 1})}" class="btn-outline btn-sm">←</a>
+    <span th:text="|หน้า ${customers.number + 1} / ${customers.totalPages}|"></span>
+    <a th:if="${customers.hasNext()}" th:href="@{/admin/customers(page=${customers.number + 1})}" class="btn-outline btn-sm">→</a>
+  </nav>
+</div>
+</body>
+</html>

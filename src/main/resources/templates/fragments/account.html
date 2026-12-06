@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Account area tabs; section = orders | addresses | profile -->
+<div th:fragment="nav" class="mb-8">
+  <p class="eyebrow">บัญชีของฉัน</p>
+  <h1 class="display mt-1 text-4xl md:text-5xl">สวัสดี, <span sec:authentication="principal.firstName">Jay</span></h1>
+  <nav class="no-scrollbar mt-6 flex gap-2 overflow-x-auto border-b border-concrete-200" aria-label="บัญชี">
+    <a th:href="@{/account/orders}" class="-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold"
+       th:classappend="${section == 'orders'} ? 'border-ink' : 'border-transparent text-concrete-500 hover:text-ink'">คำสั่งซื้อ</a>
+    <a th:href="@{/account/addresses}" class="-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold"
+       th:classappend="${section == 'addresses'} ? 'border-ink' : 'border-transparent text-concrete-500 hover:text-ink'">ที่อยู่จัดส่ง</a>
+    <a th:href="@{/account/profile}" class="-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold"
+       th:classappend="${section == 'profile'} ? 'border-ink' : 'border-transparent text-concrete-500 hover:text-ink'">โปรไฟล์</a>
+  </nav>
+</div>
+</body>
+</html>

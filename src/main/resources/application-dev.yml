@@ -1,0 +1,16 @@
+# Local development: `docker compose up -d` then `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`
+spring:
+  thymeleaf:
+    cache: false
+  devtools:
+    restart:
+      additional-exclude: uploads/**
+
+shop:
+  admin:
+    email: admin@skateshop.local
+    password: admin1234
+
+logging:
+  level:
+    com.skateshop: DEBUG

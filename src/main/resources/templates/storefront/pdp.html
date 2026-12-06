@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head>
+  <title th:text="|${product.brandName()} ${product.name()}|">Product</title>
+  <th:block layout:fragment="head">
+    <meta name="description" th:content="${product.description() != null ? #strings.abbreviate(product.description(), 155) : product.name()}">
+    <meta property="og:title" th:content="|${product.brandName()} ${product.name()}|">
+    <meta property="og:type" content="product">
+    <meta property="og:image" th:if="${!#lists.isEmpty(product.images())}" th:content="|/media/${product.images()[0]}|">
+    <meta property="product:price:amount" th:content="${product.minPrice().plain()}">
+    <meta property="product:price:currency" content="THB">
+  </th:block>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="container-x pt-6 md:pt-8">
+    <nav class="mb-6 text-xs text-concrete-500" aria-label="breadcrumb">
+      <a th:href="@{/}" class="hover:text-ink">หน้าแรก</a>
+      <th:block th:if="${product.parentCategorySlug() != null}"> /
+        <a th:href="@{/c/{s}(s=${product.parentCategorySlug()})}" class="hover:text-ink" th:text="${product.parentCategoryName()}">Parts</a></th:block>
+      / <a th:href="@{/c/{s}(s=${product.categorySlug()})}" class="hover:text-ink" th:text="${product.categoryName()}">Decks</a>
+    </nav>
+
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <!-- Gallery -->
+      <section class="lg:col-span-7" x-data="{ i: 0 }" aria-label="รูปสินค้า">
+        <div class="flex flex-col-reverse gap-3 md:flex-row">
+          <div th:if="${#lists.size(product.images()) > 1}" class="no-scrollbar flex gap-2 overflow-x-auto md:w-20 md:flex-col">
+            <button th:each="img, it : ${product.images()}" type="button"
+                    class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-concrete-50 ring-offset-2 md:h-20 md:w-20"
+                    th:x-on:click="|i = ${it.index}|" th:x-bind:class="|i === ${it.index} ? 'ring-2 ring-ink' : 'opacity-70 hover:opacity-100'|"
+                    th:aria-label="|รูปที่ ${it.count}|">
+              <img th:src="|/media/${img}|" alt="" class="h-full w-full object-cover">
+            </button>
+          </div>
+          <div class="relative aspect-square flex-1 overflow-hidden rounded-2xl bg-concrete-50">
+            <img th:each="img, it : ${product.images()}" th:src="|/media/${img}|" th:alt="${product.name()}"
+                 th:x-show="|i === ${it.index}|" class="absolute inset-0 h-full w-full object-cover"
+                 th:attr="x-cloak=${it.index > 0 ? '' : null}">
+            <div th:if="${#lists.isEmpty(product.images())}" class="absolute inset-[14%]">
+              <div th:replace="~{fragments/art :: art(${product.art()}, ${product.hue()}, 'hero')}"></div>
+            </div>
+            <div class="absolute left-4 top-4 flex flex-col items-start gap-2">
+              <span th:if="${product.soldOut()}" class="sticker-out text-base">Sold out</span>
+              <span th:if="${!product.soldOut() and product.compareAtPrice() != null}" class="sticker-sale text-base"
+                    th:text="|-${product.minPrice().percentOff(product.compareAtPrice())}%|">-15%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Buy box -->
+      <section class="lg:col-span-5">
+        <div class="lg:sticky lg:top-28">
+          <div th:replace="~{:: buyBox(${product}, false)}"></div>
+
+          <div class="mt-8 divide-y divide-concrete-200 border-y border-concrete-200 text-sm">
+            <details class="group py-4" open>
+              <summary class="flex cursor-pointer list-none items-center justify-between font-semibold">รายละเอียดสินค้า <span class="transition group-open:rotate-180">▾</span></summary>
+              <p class="mt-3 whitespace-pre-line leading-relaxed text-concrete-800" th:text="${product.description() ?: 'ไม่มีรายละเอียดเพิ่มเติม'}">desc</p>
+              <p class="mt-3 text-xs text-concrete-500">แบรนด์: <a th:href="@{/brands/{s}(s=${product.brandSlug()})}" class="link" th:text="${product.brandName()}">Baker</a></p>
+            </details>
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between font-semibold">การจัดส่ง & ค่าส่ง <span class="transition group-open:rotate-180">▾</span></summary>
+              <ul class="mt-3 list-disc space-y-1.5 pl-5 text-concrete-800">
+                <li th:if="${product.oversize()}">สินค้าทรงยาว (เด็ค/คอมพลีท) แพ็กกล่องยาวกันกระแทก ค่าส่ง ฿120</li>
+                <li th:unless="${product.oversize()}">ค่าส่งมาตรฐาน ฿50</li>
+                <li>ส่งฟรีเมื่อยอดสินค้าครบ <span th:text="'฿' + ${#numbers.formatInteger(freeShippingThreshold ?: 2500, 0, 'COMMA')}">฿2,500</span></li>
+                <li>ร้านแพ็กและส่งภายใน 1–2 วันทำการหลังยืนยันการชำระเงิน</li>
+              </ul>
+            </details>
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between font-semibold">วิธีสั่งซื้อ / โอนเงิน <span class="transition group-open:rotate-180">▾</span></summary>
+              <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-concrete-800">
+                <li>ใส่ตะกร้า แล้วกดชำระเงิน (ต้องเข้าสู่ระบบ)</li>
+                <li>สแกน QR PromptPay หรือโอนเข้าบัญชีร้าน ภายใน 24 ชม. — ระบบจองสินค้าไว้ให้แล้ว</li>
+                <li>แนบสลิป ร้านตรวจและแพ็กส่งพร้อมเลขพัสดุ</li>
+              </ol>
+              <a th:href="@{/pages/how-to-order}" class="mt-3 inline-block link">อ่านรายละเอียด</a>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section th:if="${!#lists.isEmpty(related)}" class="container-x mt-20">
+    <div class="mb-6 flex items-end justify-between">
+      <h2 class="display text-3xl md:text-4xl">You may also like</h2>
+      <a th:href="@{/c/{s}(s=${product.categorySlug()})}" class="text-sm font-semibold hover:text-accent">ดูทั้งหมด →</a>
+    </div>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+      <th:block th:each="p : ${related}"><div th:replace="~{fragments/product-card :: card(${p})}"></div></th:block>
+    </div>
+  </section>
+</main>
+
+<!--
+  Buy box shared by PDP and Quick view. Nike behaviour: a size must be picked before "add to bag";
+  submitting without one highlights the grid instead of sending the request.
+-->
+<div th:fragment="buyBox(product, compact)"
+     th:with="only=${product.onlyVariant()}"
+     th:x-data="|{ sel: ${only != null ? only.id() : 'null'}, label: '', price: '', compare: '', avail: ${only != null ? only.available() : -1}, err: false }|">
+  <p class="eyebrow"><a th:href="@{/brands/{s}(s=${product.brandSlug()})}" class="hover:text-accent" th:text="${product.brandName()}">Baker</a></p>
+  <h1 class="display mt-2" th:classappend="${compact} ? 'text-3xl' : 'text-4xl md:text-5xl'" th:text="${product.name()}">Brand Logo Deck</h1>
+  <p class="mt-1 text-sm text-concrete-500" th:text="${product.categoryName()}">Decks</p>
+
+  <div class="mt-4">
+    <div x-show="!price" th:insert="~{fragments/price :: price(${product.minPrice()}, ${product.maxPrice()}, ${product.compareAtPrice()}, true)}"></div>
+    <p x-show="price" x-cloak class="flex items-baseline gap-2 text-2xl">
+      <span class="font-semibold" :class="compare ? 'text-accent' : ''" x-text="price"></span>
+      <span class="text-lg text-concrete-400 line-through" x-show="compare" x-text="compare"></span>
+    </p>
+    <p class="mt-1 text-xs text-concrete-500">ราคารวม VAT แล้ว</p>
+  </div>
+
+  <form class="mt-6" th:action="@{/bag/items}" method="post"
+        hx-post="/bag/items" hx-target="#bag-drawer" hx-swap="innerHTML"
+        @submit="if (!sel) { err = true; $event.preventDefault(); }"
+        hx-on::before-request="if (!this.elements.variantId.value) event.preventDefault()"
+        @htmx:after-request="if ($event.detail.successful) { $dispatch('close-modal') }">
+    <input type="hidden" name="variantId" :value="sel" th:value="${only != null ? only.id() : ''}">
+    <input type="hidden" name="qty" value="1">
+
+    <div th:if="${product.hasOptions()}" class="mb-5">
+      <div class="mb-2 flex items-baseline justify-between text-sm">
+        <p class="font-semibold" :class="err ? 'text-danger' : ''">
+          เลือก<span th:text="${product.optionName() == 'Width' ? 'หน้ากว้าง' : (product.optionName() == 'Size' ? 'ขนาด' : product.optionName())}">หน้ากว้าง</span>
+          <span class="font-normal text-concrete-500" x-show="label" x-text="'· ' + label"></span>
+        </p>
+        <a th:if="${product.optionName() == 'Width'}" th:href="@{/pages/faq}" class="text-concrete-500 underline underline-offset-4">คู่มือเลือกหน้ากว้าง</a>
+      </div>
+      <div class="grid grid-cols-3 gap-2 rounded-xl p-0.5 transition sm:grid-cols-4"
+           :class="err ? 'ring-2 ring-danger ring-offset-2' : ''" role="radiogroup">
+        <button th:each="v : ${product.variants()}" type="button" role="radio"
+                class="size-btn" th:classappend="${v.soldOut()} ? 'size-btn-out'"
+                th:disabled="${v.soldOut()}"
+                th:x-bind:class="|sel === ${v.id()} ? 'size-btn-active' : ''|"
+                th:x-bind:aria-checked="|sel === ${v.id()}|"
+                th:x-on:click="|sel = ${v.id()}; label = '${#strings.replace(v.optionValue(), '''', '')}'; price = '${v.price().display()}'; compare = '${v.onSale() ? v.compareAtPrice().display() : ''}'; avail = ${v.available()}; err = false|"
+                th:text="${v.optionValue()}">8.25"</button>
+      </div>
+      <p x-show="err" x-cloak class="mt-2 text-sm font-medium text-danger">กรุณาเลือกขนาดก่อนเพิ่มลงตะกร้า</p>
+    </div>
+
+    <p x-show="avail > 0 && avail <= 2" x-cloak class="mb-3 flex items-center gap-2 text-sm font-semibold text-accent">
+      <span class="h-2 w-2 animate-pulse rounded-full bg-accent"></span>
+      <span x-text="'เหลือเพียง ' + avail + ' ชิ้น'"></span>
+    </p>
+
+    <button th:if="${!product.soldOut()}" type="submit" class="btn-primary btn-block py-4 text-base"
+            :disabled="avail === 0">
+      <span class="htmx-indicator absolute"><svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3"/></svg></span>
+      เพิ่มลงตะกร้า
+    </button>
+    <button th:if="${product.soldOut()}" type="button" disabled class="btn btn-block bg-concrete-200 py-4 text-base text-concrete-600">สินค้าหมดชั่วคราว</button>
+  </form>
+
+  <ul class="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] text-concrete-600">
+    <li class="rounded-lg bg-concrete-50 px-2 py-3">📦<br>แพ็กกันกระแทก</li>
+    <li class="rounded-lg bg-concrete-50 px-2 py-3">⏱<br>จองของ 24 ชม.</li>
+    <li class="rounded-lg bg-concrete-50 px-2 py-3">🛹<br>ของแท้จากร้าน</li>
+  </ul>
+</div>
+
+<!-- Quick view modal (FR-CAT-06) -->
+<div th:fragment="quickView" x-data="{ open: true }" x-show="open" @keydown.escape.window="open = false"
+     @close-modal.window="open = false" x-transition.opacity
+     class="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" th:aria-label="${product.name()}">
+  <div class="absolute inset-0 bg-ink/50" @click="open = false"></div>
+  <div class="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl md:grid-cols-2">
+    <button class="absolute right-4 top-4 z-10 rounded-full bg-white/90 p-2 hover:bg-concrete-100" @click="open = false" aria-label="ปิด">✕</button>
+    <div class="relative aspect-square bg-concrete-50">
+      <img th:if="${!#lists.isEmpty(product.images())}" th:src="|/media/${product.images()[0]}|" th:alt="${product.name()}" class="absolute inset-0 h-full w-full object-cover">
+      <div th:if="${#lists.isEmpty(product.images())}" class="absolute inset-[14%]">
+        <div th:replace="~{fragments/art :: art(${product.art()}, ${product.hue()}, 'hero')}"></div>
+      </div>
+    </div>
+    <div class="p-6 md:p-8">
+      <div th:replace="~{:: buyBox(${product}, true)}"></div>
+      <a th:href="@{/p/{s}(s=${product.slug()})}" class="mt-5 inline-block text-sm font-semibold underline underline-offset-4">ดูรายละเอียดเต็ม →</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="container" id="toasts" aria-live="polite"
+     class="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex flex-col items-center gap-2 px-4">
+  <th:block th:if="${toastSuccess}"><div th:replace="~{:: success(${toastSuccess})}"></div></th:block>
+  <th:block th:if="${toastError}"><div th:replace="~{:: errorMsg(${toastError})}"></div></th:block>
+</div>
+
+<div th:fragment="success(msg)" data-toast
+     class="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink px-5 py-3 text-sm text-white shadow-xl transition duration-300">
+  <span class="grid h-5 w-5 place-items-center rounded-full bg-success text-[11px]">✓</span>
+  <span th:text="${msg}">Saved</span>
+</div>
+
+<div th:fragment="errorMsg(msg)" data-toast
+     class="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-danger px-5 py-3 text-sm text-white shadow-xl transition duration-300">
+  <span class="grid h-5 w-5 place-items-center rounded-full bg-white/20 text-[11px]">!</span>
+  <span th:text="${msg}">Error</span>
+</div>
+
+<!-- Rendered by GlobalExceptionHandler for HTMX 422 responses (model attribute "message") -->
+<div th:fragment="error" data-toast
+     class="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-danger px-5 py-3 text-sm text-white shadow-xl transition duration-300">
+  <span class="grid h-5 w-5 place-items-center rounded-full bg-white/20 text-[11px]">!</span>
+  <span th:text="${message}">Error</span>
+</div>
+</body>
+</html>

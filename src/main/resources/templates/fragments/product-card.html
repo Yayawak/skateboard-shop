@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- One product tile (docs/08 §4.3). p = ProductCardView -->
+<article th:fragment="card(p)" class="group relative animate-fade-up">
+  <a th:href="@{/p/{s}(s=${p.slug()})}" class="block">
+    <div class="relative aspect-square overflow-hidden bg-concrete-50">
+      <th:block th:if="${p.image1() != null}">
+        <img th:src="|/media/${p.image1()}|" th:alt="${p.name()}" loading="lazy"
+             class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+        <img th:if="${p.image2() != null}" th:src="|/media/${p.image2()}|" alt="" loading="lazy"
+             class="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100">
+      </th:block>
+      <div th:if="${p.image1() == null}" class="absolute inset-[12%] transition duration-500 group-hover:scale-105 group-hover:-rotate-3">
+        <div th:replace="~{fragments/art :: art(${p.art()}, ${p.hue()}, 'card')}"></div>
+      </div>
+
+      <div class="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+        <span th:if="${p.soldOut()}" class="sticker-out">Sold out</span>
+        <span th:if="${!p.soldOut() and p.onSale()}" class="sticker-sale" th:text="|-${p.percentOff()}%|">-15%</span>
+        <span th:if="${!p.soldOut() and p.isNew()}" class="sticker-new">New</span>
+        <span th:if="${p.lowStock()}" class="sticker-low" th:text="|เหลือ ${p.available()}|">เหลือ 2</span>
+      </div>
+    </div>
+    <div class="pt-3">
+      <p class="text-xs font-semibold uppercase tracking-wider text-concrete-500" th:text="${p.brandName()}">Baker</p>
+      <h3 class="mt-0.5 line-clamp-2 text-[15px] font-medium leading-snug group-hover:underline" th:text="${p.name()}">Brand Logo Deck</h3>
+      <p th:if="${!#lists.isEmpty(p.optionsInStock())}" class="mt-1 truncate text-xs text-concrete-500"
+         th:text="${#strings.listJoin(p.optionsInStock(), ' · ')}">8.0" · 8.25" · 8.5"</p>
+      <div class="mt-1.5" th:insert="~{fragments/price :: price(${p.minPrice()}, ${p.maxPrice()}, ${p.compareAtPrice()}, false)}"></div>
+    </div>
+  </a>
+  <button type="button"
+          class="absolute right-3 top-3 hidden rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold opacity-0 shadow-sm transition group-hover:opacity-100 md:block"
+          th:hx-get="@{/p/{s}/quick-view(s=${p.slug()})}" hx-target="#modal" hx-swap="innerHTML">
+    Quick view
+  </button>
+</article>
+</body>
+</html>

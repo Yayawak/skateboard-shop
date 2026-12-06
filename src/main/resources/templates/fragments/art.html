@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Placeholder product illustrations so the shop looks finished before real photos exist.
+  kind: deck | wheel | truck | bearing | shoe | tee | cap | sticker   hue: 0-359   size: card | tile | hero
+-->
+<th:block th:fragment="art(kind, hue, size)">
+<svg viewBox="0 0 400 400" class="h-full w-full" role="img" th:aria-label="${kind}"
+     th:with="c1=|hsl(${hue} 72% 54%)|, c2=|hsl(${(hue + 40) % 360} 70% 46%)|, c3=|hsl(${(hue + 180) % 360} 60% 88%)|">
+  <!-- deck -->
+  <g th:if="${kind == 'deck'}" transform="rotate(-24 200 200)">
+    <rect x="148" y="28" width="104" height="344" rx="52" fill="#141414"/>
+    <rect x="154" y="34" width="92" height="332" rx="46" th:fill="${c1}"/>
+    <path d="M154 150 Q200 120 246 150 L246 250 Q200 280 154 250 Z" th:fill="${c2}"/>
+    <circle cx="200" cy="200" r="30" fill="#fff" opacity="0.92"/>
+    <path d="M186 200 l10 -14 l10 14 l10 -14" stroke="#141414" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#141414" opacity="0.55">
+      <circle cx="186" cy="88" r="4"/><circle cx="214" cy="88" r="4"/><circle cx="186" cy="110" r="4"/><circle cx="214" cy="110" r="4"/>
+      <circle cx="186" cy="290" r="4"/><circle cx="214" cy="290" r="4"/><circle cx="186" cy="312" r="4"/><circle cx="214" cy="312" r="4"/>
+    </g>
+  </g>
+  <!-- wheel -->
+  <g th:if="${kind == 'wheel'}">
+    <ellipse cx="200" cy="330" rx="120" ry="14" fill="#000" opacity="0.08"/>
+    <circle cx="200" cy="196" r="128" th:fill="${c1}"/>
+    <circle cx="200" cy="196" r="128" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="10"/>
+    <circle cx="200" cy="196" r="62" fill="#f8f8f6"/>
+    <circle cx="200" cy="196" r="62" fill="none" th:stroke="${c2}" stroke-width="8" stroke-dasharray="6 10"/>
+    <circle cx="200" cy="196" r="24" fill="#1a1a1a"/>
+    <circle cx="200" cy="196" r="9" fill="#9a9a9a"/>
+    <path d="M118 130 A100 100 0 0 1 170 90" stroke="#fff" stroke-opacity="0.5" stroke-width="12" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- truck -->
+  <g th:if="${kind == 'truck'}">
+    <ellipse cx="200" cy="320" rx="150" ry="12" fill="#000" opacity="0.08"/>
+    <rect x="44" y="214" width="312" height="18" rx="9" fill="#8d8d8d"/>
+    <path d="M90 214 L150 150 L250 150 L310 214 Z" fill="#c9c9c9" stroke="#7d7d7d" stroke-width="4"/>
+    <rect x="160" y="92" width="80" height="34" rx="6" fill="#bdbdbd" stroke="#7d7d7d" stroke-width="4"/>
+    <rect x="186" y="126" width="28" height="28" th:fill="${c1}"/>
+    <rect x="20" y="190" width="52" height="66" rx="22" th:fill="${c1}"/>
+    <rect x="328" y="190" width="52" height="66" rx="22" th:fill="${c1}"/>
+  </g>
+  <!-- bearing -->
+  <g th:if="${kind == 'bearing'}">
+    <circle cx="200" cy="200" r="130" fill="#d6d6d2"/>
+    <circle cx="200" cy="200" r="118" th:fill="${c1}"/>
+    <circle cx="200" cy="200" r="76" fill="#1b1b1b"/>
+    <g fill="#e8e8e4">
+      <circle cx="200" cy="104" r="14"/><circle cx="268" cy="132" r="14"/><circle cx="296" cy="200" r="14"/><circle cx="268" cy="268" r="14"/>
+      <circle cx="200" cy="296" r="14"/><circle cx="132" cy="268" r="14"/><circle cx="104" cy="200" r="14"/><circle cx="132" cy="132" r="14"/>
+    </g>
+    <circle cx="200" cy="200" r="40" fill="#f5f5f3"/>
+  </g>
+  <!-- shoe -->
+  <g th:if="${kind == 'shoe'}">
+    <ellipse cx="200" cy="300" rx="160" ry="12" fill="#000" opacity="0.08"/>
+    <path d="M40 270 L46 200 Q60 150 110 148 L160 150 Q190 120 230 150 Q290 200 350 222 Q368 230 364 262 L364 280 L40 280 Z" th:fill="${c1}"/>
+    <path d="M40 262 L364 262 L364 286 Q200 296 40 286 Z" fill="#f4f1ea"/>
+    <path d="M150 170 Q200 196 250 188" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M200 140 L214 176 M222 146 L234 182 M178 146 L194 180" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- tee -->
+  <g th:if="${kind == 'tee'}">
+    <path d="M128 70 L170 54 Q200 82 230 54 L272 70 L340 120 L306 172 L276 150 L276 340 L124 340 L124 150 L94 172 L60 120 Z" th:fill="${c3}" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="200" cy="200" r="46" th:fill="${c1}"/>
+    <text x="200" y="214" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="40" fill="#141414">SK8</text>
+  </g>
+  <!-- cap -->
+  <g th:if="${kind == 'cap'}">
+    <path d="M90 230 Q90 120 200 116 Q310 120 310 230 Z" th:fill="${c1}" stroke="#141414" stroke-width="4"/>
+    <path d="M70 230 L330 230 Q356 232 360 252 Q250 270 70 250 Z" fill="#141414"/>
+    <circle cx="200" cy="114" r="8" fill="#141414"/>
+    <rect x="170" y="170" width="60" height="30" rx="4" fill="#fff"/>
+  </g>
+  <!-- sticker / fallback -->
+  <g th:if="${kind == 'sticker'}" transform="rotate(-10 200 200)">
+    <path d="M200 60 L234 150 L330 154 L254 212 L282 304 L200 250 L118 304 L146 212 L70 154 L166 150 Z" th:fill="${c1}" stroke="#141414" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="200" cy="190" r="34" fill="#fff"/>
+  </g>
+</svg>
+</th:block>
+</body>
+</html>

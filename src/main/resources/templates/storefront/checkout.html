@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>ชำระเงิน</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-8 md:pt-12" th:with="c=${checkout}, q=${checkout.quote()}">
+  <div class="mb-8 flex items-end justify-between">
+    <h1 class="display text-4xl md:text-6xl">Checkout</h1>
+    <a th:href="@{/bag}" class="text-sm font-medium text-concrete-600 hover:text-ink">← กลับไปตะกร้า</a>
+  </div>
+
+  <form th:action="@{/checkout}" method="post" class="grid gap-10 lg:grid-cols-12"
+        x-data="{ busy: false }" @submit="busy = true">
+    <input type="hidden" name="checkoutToken" th:value="${c.checkoutToken()}">
+
+    <div class="space-y-10 lg:col-span-7">
+      <!-- 1. Address -->
+      <section>
+        <h2 class="mb-4 flex items-center gap-3 text-lg font-semibold">
+          <span class="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm text-white">1</span> ที่อยู่จัดส่ง
+        </h2>
+        <div th:if="${#lists.isEmpty(c.addresses())}" class="rounded-2xl border-2 border-dashed border-concrete-300 p-8 text-center">
+          <p class="mb-4 text-concrete-600">ยังไม่มีที่อยู่จัดส่ง</p>
+          <a th:href="@{/account/addresses/new(returnTo='/checkout')}" class="btn-primary">+ เพิ่มที่อยู่</a>
+        </div>
+        <div class="space-y-3" th:unless="${#lists.isEmpty(c.addresses())}">
+          <label th:each="a : ${c.addresses()}" class="flex cursor-pointer gap-4 rounded-2xl border p-4 transition has-[:checked]:border-ink has-[:checked]:ring-1 has-[:checked]:ring-ink"
+                 th:classappend="${a.id() == c.selectedAddressId()} ? 'border-ink' : 'border-concrete-200 hover:border-concrete-400'">
+            <input type="radio" name="addressId" th:value="${a.id()}" th:checked="${a.id() == c.selectedAddressId()}" class="mt-1 h-4 w-4 accent-ink">
+            <span class="text-sm">
+              <span class="font-semibold" th:text="${a.recipientName()}">Jay</span>
+              <span class="text-concrete-500" th:text="|· ${a.phone()}|">· 081</span>
+              <span th:if="${a.isDefault()}" class="badge ml-1 bg-concrete-100 text-concrete-600">ค่าเริ่มต้น</span>
+              <span class="mt-1 block text-concrete-600" th:text="${a.singleLine()}">address</span>
+            </span>
+          </label>
+          <a th:href="@{/account/addresses/new(returnTo='/checkout')}" class="inline-block text-sm font-semibold underline underline-offset-4">+ เพิ่มที่อยู่ใหม่</a>
+        </div>
+      </section>
+
+      <!-- 2. Shipping -->
+      <section>
+        <h2 class="mb-4 flex items-center gap-3 text-lg font-semibold">
+          <span class="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm text-white">2</span> การจัดส่ง
+        </h2>
+        <div class="flex items-center justify-between rounded-2xl border border-ink p-4 text-sm ring-1 ring-ink">
+          <div>
+            <p class="font-semibold">ขนส่งมาตรฐาน · 2–4 วันทำการ</p>
+            <p class="text-concrete-600" th:text="${q.oversize()} ? 'มีสินค้าทรงยาว แพ็กกล่องยาวกันกระแทก' : 'ไปรษณีย์ไทย / Flash Express'">detail</p>
+          </div>
+          <p class="font-semibold" th:text="${q.freeShipping()} ? 'ฟรี' : ${q.shippingFee().display()}">฿50</p>
+        </div>
+      </section>
+
+      <!-- 3. Payment -->
+      <section>
+        <h2 class="mb-4 flex items-center gap-3 text-lg font-semibold">
+          <span class="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm text-white">3</span> การชำระเงิน
+        </h2>
+        <div class="rounded-2xl border border-ink p-4 text-sm ring-1 ring-ink">
+          <p class="font-semibold">โอนเงิน / สแกน QR PromptPay</p>
+          <p class="mt-1 text-concrete-600">หลังกดยืนยัน ระบบจะ <strong>จองสินค้าไว้ 24 ชม.</strong> และแสดง QR พร้อมยอดเงิน — โอนแล้วแนบสลิปได้ทันที</p>
+          <p class="mt-2 text-xs text-concrete-500" th:text="|${bank.bankName()} · ${bank.accountName()}|">bank</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Summary -->
+    <aside class="lg:col-span-5">
+      <div class="rounded-3xl bg-concrete-50 p-6 lg:sticky lg:top-28">
+        <h2 class="display mb-4 text-2xl">สรุปคำสั่งซื้อ</h2>
+        <ul class="mb-5 space-y-4">
+          <li th:each="line : ${c.cart().lines()}" class="flex gap-3 text-sm" th:with="v=${line.variant()}">
+            <div class="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white">
+              <img th:if="${v.imageKey() != null}" th:src="|/media/${v.imageKey()}|" alt="" class="h-full w-full object-cover">
+              <div th:if="${v.imageKey() == null}" class="h-full w-full p-1.5"><div th:replace="~{fragments/art :: art(${v.art()}, ${v.hue()}, 'card')}"></div></div>
+              <span class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-white" th:text="${line.quantity()}">1</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-medium" th:text="${v.productName()}">Deck</p>
+              <p class="text-concrete-500" th:text="${v.optionLabel()}">8.25"</p>
+            </div>
+            <p class="font-medium" th:text="${line.lineTotal().display()}">฿2,190</p>
+          </li>
+        </ul>
+        <dl class="space-y-2.5 border-t border-concrete-200 pt-4 text-sm">
+          <div class="flex justify-between"><dt class="text-concrete-600">ยอดสินค้า</dt><dd th:text="${q.subtotal().display()}">฿3,840</dd></div>
+          <div class="flex justify-between"><dt class="text-concrete-600">ค่าส่ง<span th:if="${q.oversize()}"> (สินค้าทรงยาว)</span></dt>
+            <dd th:text="${q.freeShipping()} ? 'ฟรี' : ${q.shippingFee().display()}">ฟรี</dd></div>
+          <div class="flex justify-between border-t border-concrete-200 pt-3 text-lg font-semibold"><dt>รวมทั้งสิ้น</dt><dd th:text="${q.total().display()}">฿3,840</dd></div>
+        </dl>
+        <p class="mt-1 text-right text-xs text-concrete-500">ราคารวม VAT แล้ว</p>
+        <button type="submit" class="btn-primary btn-block mt-6 py-4 text-base" th:disabled="${!c.canPlace()}" :disabled="busy">
+          <span x-show="!busy">ยืนยันคำสั่งซื้อ</span>
+          <span x-show="busy" x-cloak>กำลังจองสินค้า…</span>
+        </button>
+        <p class="mt-3 text-center text-xs text-concrete-500">การกดยืนยันถือว่ายอมรับ <a th:href="@{/pages/terms}" class="link">เงื่อนไขการใช้บริการ</a></p>
+      </div>
+    </aside>
+  </form>
+</main>
+</body>
+</html>

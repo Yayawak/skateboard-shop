@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>เงื่อนไขการใช้บริการ</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">Terms</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">เงื่อนไขการใช้บริการ</h1>
+      <ul class="mt-6">
+        <li>ราคาสินค้ารวมภาษีมูลค่าเพิ่มแล้ว ราคาในคำสั่งซื้อคือราคา ณ เวลาที่กดสั่งซื้อ</li>
+        <li>คำสั่งซื้อที่ไม่ชำระภายใน 24 ชม. จะหมดอายุโดยอัตโนมัติ</li>
+        <li>ร้านขอสงวนสิทธิ์ปฏิเสธสลิปที่ยอดไม่ตรงหรือตรวจสอบไม่ได้ โดยแจ้งเหตุผลในหน้าคำสั่งซื้อ</li>
+        <li>การคืนเงินหลังชำระแล้วดำเนินการโดยการโอนกลับตามบัญชีที่ลูกค้าแจ้ง</li>
+        <li>เงื่อนไขการคืน/เปลี่ยนสินค้าเป็นไปตามหน้า <a class="link" th:href="@{/pages/shipping}">การจัดส่ง & คืนสินค้า</a></li>
+      </ul>
+    </article>
+  </div>
+</main>
+</body>
+</html>

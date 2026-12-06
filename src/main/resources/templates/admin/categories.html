@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>หมวดหมู่</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">หมวดหมู่สินค้า</h1></div>
+<div layout:fragment="content" class="grid gap-6 lg:grid-cols-3">
+  <section class="card p-5 lg:col-span-2">
+    <ul class="space-y-4">
+      <li th:each="root : ${tree}" class="rounded-xl border border-concrete-200">
+        <div class="flex items-center justify-between gap-3 bg-concrete-50 px-4 py-3" x-data="{ edit: false }">
+          <div x-show="!edit"><span class="font-semibold" th:text="${root.name()}">Parts</span> <span class="font-mono text-xs text-concrete-500" th:text="|/c/${root.slug()}|"></span></div>
+          <form x-show="edit" x-cloak th:action="@{/admin/categories}" method="post" class="flex flex-1 flex-wrap gap-2">
+            <input type="hidden" name="id" th:value="${root.id()}">
+            <input name="name" th:value="${root.name()}" class="input w-40 py-1.5">
+            <input name="slug" th:value="${root.slug()}" class="input w-36 py-1.5 font-mono">
+            <input name="sortOrder" type="number" th:value="${root.sortOrder()}" class="input w-20 py-1.5">
+            <button class="btn-primary btn-sm">บันทึก</button>
+          </form>
+          <div class="flex gap-1">
+            <button type="button" class="btn-ghost btn-sm" @click="edit = !edit" x-text="edit ? 'ปิด' : 'แก้ไข'">แก้ไข</button>
+            <form th:action="@{/admin/categories/{id}/delete(id=${root.id()})}" method="post" onsubmit="return confirm('ลบหมวดนี้?')"><button class="btn-ghost btn-sm text-danger">ลบ</button></form>
+          </div>
+        </div>
+        <ul class="divide-y divide-concrete-100">
+          <li th:each="c : ${root.children()}" class="flex items-center justify-between gap-3 px-4 py-2.5 pl-8 text-sm" x-data="{ edit: false }">
+            <div x-show="!edit"><span th:text="${c.name()}">Wheels</span> <span class="font-mono text-xs text-concrete-500" th:text="|/c/${c.slug()}|"></span></div>
+            <form x-show="edit" x-cloak th:action="@{/admin/categories}" method="post" class="flex flex-1 flex-wrap gap-2">
+              <input type="hidden" name="id" th:value="${c.id()}">
+              <input type="hidden" name="parentId" th:value="${root.id()}">
+              <input name="name" th:value="${c.name()}" class="input w-40 py-1.5">
+              <input name="slug" th:value="${c.slug()}" class="input w-36 py-1.5 font-mono">
+              <input name="sortOrder" type="number" th:value="${c.sortOrder()}" class="input w-20 py-1.5">
+              <button class="btn-primary btn-sm">บันทึก</button>
+            </form>
+            <div class="flex gap-1">
+              <button type="button" class="btn-ghost btn-sm" @click="edit = !edit" x-text="edit ? 'ปิด' : 'แก้ไข'">แก้ไข</button>
+              <form th:action="@{/admin/categories/{id}/delete(id=${c.id()})}" method="post" onsubmit="return confirm('ลบหมวดนี้?')"><button class="btn-ghost btn-sm text-danger">ลบ</button></form>
+            </div>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+  <form th:action="@{/admin/categories}" method="post" class="card h-fit space-y-3 p-5">
+    <h2 class="font-semibold">+ เพิ่มหมวดหมู่</h2>
+    <div><label class="label" for="name">ชื่อ</label><input id="name" name="name" required class="input"></div>
+    <div><label class="label" for="slug">slug (เว้นว่างได้)</label><input id="slug" name="slug" class="input font-mono" placeholder="wheels"></div>
+    <div><label class="label" for="parentId">อยู่ใต้หมวด</label>
+      <select id="parentId" name="parentId" class="input"><option value="">— หมวดหลัก —</option><option th:each="r : ${tree}" th:value="${r.id()}" th:text="${r.name()}">Parts</option></select></div>
+    <div><label class="label" for="sortOrder">ลำดับ</label><input id="sortOrder" name="sortOrder" type="number" value="0" class="input"></div>
+    <button class="btn-primary btn-block">เพิ่ม</button>
+  </form>
+</div>
+</body>
+</html>

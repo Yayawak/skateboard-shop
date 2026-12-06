@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>การจัดส่ง & คืนสินค้า</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">Shipping & returns</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">การจัดส่ง & คืนสินค้า</h1>
+      <h2>ค่าจัดส่ง</h2>
+      <ul>
+        <li>สินค้าทั่วไป (ล้อ ทรัค ลูกปืน เสื้อผ้า รองเท้า) <strong>฿50</strong></li>
+        <li>สินค้าทรงยาว (เด็ค คอมพลีท ครุยเซอร์) <strong>฿120</strong> — แพ็กกล่องยาวกันกระแทก</li>
+        <li><strong>ส่งฟรี</strong> เมื่อยอดสินค้าครบ <span th:text="'฿' + ${#numbers.formatInteger(freeShippingThreshold ?: 2500, 0, 'COMMA')}">฿2,500</span> ต่อคำสั่งซื้อ</li>
+      </ul>
+      <h2>ระยะเวลา</h2>
+      <p>แพ็กและส่งภายใน 1–2 วันทำการหลังยืนยันการชำระเงิน ใช้เวลาขนส่ง 2–4 วันทำการ ผ่านไปรษณีย์ไทยหรือ Flash Express</p>
+      <h2>ติดตามพัสดุ</h2>
+      <p>เมื่อจัดส่งแล้ว เลขพัสดุและลิงก์ติดตามจะแสดงใน <a class="link" th:href="@{/account/orders}">คำสั่งซื้อของฉัน</a></p>
+      <h2>การคืน / เปลี่ยนสินค้า</h2>
+      <ul>
+        <li>เปลี่ยนไซซ์ได้ภายใน 7 วันหลังได้รับสินค้า สินค้าต้องยังไม่ใช้งานและอยู่ในสภาพเดิม</li>
+        <li>สินค้าชำรุดจากการขนส่ง กรุณาถ่ายวิดีโอตอนแกะกล่องและติดต่อร้านภายใน 48 ชม.</li>
+        <li>เด็คที่ติดกริปแล้วหรือมีรอยใช้งานไม่รับคืน</li>
+      </ul>
+    </article>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>ติดต่อร้าน</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">Contact</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">ติดต่อร้าน</h1>
+      <p class="mt-4 text-lg">ทักได้ทุกช่องทาง ตอบเองทุกแชท 🛹</p>
+      <div class="not-prose mt-8 grid gap-4 sm:grid-cols-2">
+        <a th:href="${shop?.social()?.line()}" target="_blank" rel="noopener" class="card p-5 hover:border-ink"><p class="font-semibold">LINE</p><p class="text-sm text-concrete-600">ตอบเร็วที่สุด 11:00–20:00</p></a>
+        <a th:href="${shop?.social()?.instagram()}" target="_blank" rel="noopener" class="card p-5 hover:border-ink"><p class="font-semibold">Instagram</p><p class="text-sm text-concrete-600">ของเข้าใหม่ คลิปทีม</p></a>
+        <a th:href="${shop?.social()?.facebook()}" target="_blank" rel="noopener" class="card p-5 hover:border-ink"><p class="font-semibold">Facebook</p><p class="text-sm text-concrete-600">ข่าวสารและกิจกรรม</p></a>
+        <div class="card p-5"><p class="font-semibold">หน้าร้าน</p><p class="text-sm text-concrete-600">บางนา กรุงเทพฯ · เปิดทุกวัน 11:00–20:00</p></div>
+      </div>
+      <p class="mt-8">มีปัญหากับคำสั่งซื้อ? แจ้งเลขคำสั่งซื้อ (เช่น SK-261029-7KQ2M) เพื่อให้ร้านช่วยได้เร็วขึ้น</p>
+    </article>
+  </div>
+</main>
+</body>
+</html>

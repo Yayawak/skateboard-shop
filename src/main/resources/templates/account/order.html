@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title th:text="${order.orderNumber()}">คำสั่งซื้อ</title></head>
+<body>
+<main layout:fragment="content" class="container-x max-w-5xl pt-8 md:pt-12">
+  <a th:href="@{/account/orders}" class="text-sm text-concrete-600 hover:text-ink">← คำสั่งซื้อทั้งหมด</a>
+  <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow" th:text="|สั่งเมื่อ ${@thaiTime.format(order.placedAt())}|">สั่งเมื่อ</p>
+      <h1 class="display mt-1 text-4xl md:text-5xl" th:text="${order.orderNumber()}">SK-261029-7KQ2M</h1>
+    </div>
+    <span th:replace="~{fragments/status :: badge(${order.status()})}"></span>
+  </div>
+
+  <!-- Timeline -->
+  <section class="card mt-8 p-6" th:unless="${order.status().isTerminal() and order.status().name() != 'COMPLETED'}">
+    <div th:replace="~{fragments/status :: timeline(${order.status()})}"></div>
+  </section>
+  <section th:if="${order.status().name() == 'CANCELLED' or order.status().name() == 'EXPIRED'}" class="mt-8 rounded-2xl bg-concrete-100 p-6">
+    <p class="font-semibold" th:text="${order.status().name() == 'EXPIRED'} ? 'คำสั่งซื้อหมดอายุเพราะไม่ได้ชำระเงินภายในเวลา' : 'คำสั่งซื้อนี้ถูกยกเลิกแล้ว'">ยกเลิก</p>
+    <p class="mt-1 text-sm text-concrete-600">สินค้าถูกคืนเข้าสต็อกแล้ว ต้องการสั่งใหม่? กดปุ่มด้านล่างเพื่อใส่สินค้ากลับลงตะกร้า</p>
+    <form th:action="@{/account/orders/{n}/reorder(n=${order.orderNumber()})}" method="post" class="mt-4">
+      <button class="btn-primary btn-sm">สั่งอีกครั้ง</button>
+    </form>
+  </section>
+
+  <!-- Action boxes -->
+  <section th:if="${order.canPay()}" class="mt-6 flex flex-col gap-4 rounded-2xl bg-accent p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="font-display text-2xl uppercase">รอชำระเงิน <span th:text="${order.total().display()}">฿3,840</span></p>
+      <p class="text-sm text-white/85" th:if="${order.paymentDueAt() != null}" th:text="|ชำระภายใน ${@thaiTime.format(order.paymentDueAt())} (เหลือ ${@thaiTime.remaining(order.paymentDueAt())})|">ภายใน</p>
+      <p class="mt-1 text-sm font-semibold" th:if="${order.lastRejectReason() != null}" th:text="|สลิปก่อนหน้าถูกปฏิเสธ: ${order.lastRejectReason()}|"></p>
+    </div>
+    <a th:href="@{/orders/{n}/pay(n=${order.orderNumber()})}" class="btn bg-white text-ink hover:bg-concrete-100">ชำระเงิน / แนบสลิป</a>
+  </section>
+  <section th:if="${order.status().name() == 'PAYMENT_REVIEW'}" class="mt-6 rounded-2xl bg-accent-50 p-6">
+    <p class="font-semibold text-accent-dark">ได้รับสลิปแล้ว — ร้านกำลังตรวจสอบ</p>
+    <p class="mt-1 text-sm text-concrete-700">ปกติไม่เกิน 2 ชม. ในเวลาทำการ เมื่อยืนยันแล้วร้านจะแพ็กสินค้าทันที</p>
+  </section>
+
+  <!-- Shipment -->
+  <section th:if="${order.shipment() != null}" class="card mt-6 p-6">
+    <p class="eyebrow mb-3">การจัดส่ง</p>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-semibold" th:text="${order.shipment().carrier().displayName}">ไปรษณีย์ไทย</p>
+        <div class="mt-1 flex items-center gap-2">
+          <span class="font-mono text-xl font-semibold tracking-wider" th:text="${order.shipment().trackingNumber()}">EF123456789TH</span>
+          <button type="button" class="btn-ghost btn-sm" th:data-copy="${order.shipment().trackingNumber()}">คัดลอก</button>
+        </div>
+        <p class="text-sm text-concrete-500" th:text="|ส่งเมื่อ ${@thaiTime.date(order.shipment().shippedOn())}|">ส่งเมื่อ</p>
+      </div>
+      <a th:if="${order.shipment().trackingUrl() != null}" th:href="${order.shipment().trackingUrl()}" target="_blank" rel="noopener" class="btn-primary">ติดตามพัสดุ ↗</a>
+    </div>
+  </section>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-3">
+    <section class="card p-6 md:col-span-2">
+      <p class="eyebrow mb-3">รายการสินค้า</p>
+      <ul class="divide-y divide-concrete-100">
+        <li th:each="i : ${order.items()}" class="flex gap-4 py-4">
+          <a th:href="@{/p/{s}(s=${i.productSlug()})}" class="h-16 w-16 shrink-0 rounded-lg bg-concrete-50 p-1.5">
+            <div th:replace="~{fragments/art :: art(${i.art()}, ${i.hue()}, 'card')}"></div>
+          </a>
+          <div class="min-w-0 flex-1 text-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-concrete-500" th:text="${i.brand()}">Baker</p>
+            <a th:href="@{/p/{s}(s=${i.productSlug()})}" class="font-medium hover:underline" th:text="${i.productName()}">Deck</a>
+            <p class="text-concrete-500"><span th:text="${i.option()}">8.25"</span> · <span th:text="|${i.unitPrice().display()} × ${i.quantity()}|"></span></p>
+          </div>
+          <p class="text-sm font-semibold" th:text="${i.lineTotal().display()}">฿2,190</p>
+        </li>
+      </ul>
+      <dl class="mt-2 space-y-2 border-t border-concrete-200 pt-4 text-sm">
+        <div class="flex justify-between"><dt class="text-concrete-600">ยอดสินค้า</dt><dd th:text="${order.subtotal().display()}"></dd></div>
+        <div class="flex justify-between"><dt class="text-concrete-600">ค่าส่ง</dt><dd th:text="${order.shippingFee().isZero()} ? 'ฟรี' : ${order.shippingFee().display()}"></dd></div>
+        <div class="flex justify-between text-base font-semibold"><dt>รวม</dt><dd th:text="${order.total().display()}"></dd></div>
+      </dl>
+    </section>
+    <div class="space-y-6">
+      <section class="card p-6 text-sm">
+        <p class="eyebrow mb-3">ที่อยู่จัดส่ง</p>
+        <p class="font-semibold" th:text="${order.address().recipientName()}">Jay</p>
+        <p class="text-concrete-600" th:text="${order.address().phone()}">081</p>
+        <p class="mt-1 text-concrete-600" th:text="${order.address().singleLine()}">addr</p>
+      </section>
+      <section class="card p-6 text-sm">
+        <p class="eyebrow mb-3">ประวัติ</p>
+        <ol class="space-y-3">
+          <li th:each="h : ${order.history()}" class="relative border-l-2 border-concrete-200 pl-4">
+            <p class="font-medium" th:if="${!h.isNote()}" th:text="#{order.status.__${h.to().name()}__}">สถานะ</p>
+            <p class="text-concrete-600" th:if="${h.note() != null}" th:text="${h.note()}"></p>
+            <p class="text-xs text-concrete-400" th:text="${@thaiTime.format(h.at())}"></p>
+          </li>
+        </ol>
+      </section>
+      <form th:if="${order.canCustomerCancel()}" th:action="@{/account/orders/{n}/cancel(n=${order.orderNumber()})}" method="post"
+            onsubmit="return confirm('ยืนยันยกเลิกคำสั่งซื้อนี้? สินค้าที่จองไว้จะถูกคืนเข้าสต็อก')">
+        <button class="btn-danger btn-block">ยกเลิกคำสั่งซื้อ</button>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

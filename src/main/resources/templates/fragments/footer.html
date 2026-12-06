@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="grip-texture mt-24 text-white">
+  <div class="container-x grid gap-12 py-16 md:grid-cols-12">
+    <div class="md:col-span-4">
+      <p class="display text-4xl leading-none">Skate more.<br><span class="text-accent">Worry less.</span></p>
+      <p class="mt-4 max-w-xs text-sm text-white/60">ร้านสเก็ตบอร์ดที่สต็อกของจริง แพ็กเอง ส่งเอง ตอบแชทเอง — ตั้งแต่เด็คแผ่นแรกจนถึงลูกปืนตัวสุดท้าย</p>
+      <div class="mt-6 flex gap-3 text-sm">
+        <a th:href="${shop?.social()?.instagram()}" class="rounded-full border border-white/20 px-4 py-2 hover:border-accent hover:text-accent" target="_blank" rel="noopener">Instagram</a>
+        <a th:href="${shop?.social()?.facebook()}" class="rounded-full border border-white/20 px-4 py-2 hover:border-accent hover:text-accent" target="_blank" rel="noopener">Facebook</a>
+        <a th:href="${shop?.social()?.line()}" class="rounded-full border border-white/20 px-4 py-2 hover:border-accent hover:text-accent" target="_blank" rel="noopener">LINE</a>
+      </div>
+    </div>
+    <nav class="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3 md:col-span-8">
+      <div>
+        <p class="mb-4 font-display text-lg uppercase tracking-wide">ช้อป</p>
+        <ul class="space-y-2.5 text-white/70">
+          <li><a th:href="@{/new}" class="hover:text-white">ของเข้าใหม่</a></li>
+          <li th:each="root : ${navCategories}"><a th:href="@{/c/{s}(s=${root.slug()})}" class="hover:text-white" th:text="${root.name()}">Parts</a></li>
+          <li><a th:href="@{/brands}" class="hover:text-white">แบรนด์ทั้งหมด</a></li>
+          <li><a th:href="@{/sale}" class="text-accent hover:text-white">Sale</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-4 font-display text-lg uppercase tracking-wide">ช่วยเหลือ</p>
+        <ul class="space-y-2.5 text-white/70">
+          <li><a th:href="@{/pages/how-to-order}" class="hover:text-white">วิธีสั่งซื้อ & ชำระเงิน</a></li>
+          <li><a th:href="@{/pages/shipping}" class="hover:text-white">การจัดส่ง & คืนสินค้า</a></li>
+          <li><a th:href="@{/pages/faq}" class="hover:text-white">คำถามที่พบบ่อย</a></li>
+          <li><a th:href="@{/pages/contact}" class="hover:text-white">ติดต่อร้าน</a></li>
+          <li><a th:href="@{/account/orders}" class="hover:text-white">ติดตามคำสั่งซื้อ</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-4 font-display text-lg uppercase tracking-wide">ร้านเรา</p>
+        <ul class="space-y-2.5 text-white/70">
+          <li><a th:href="@{/pages/about}" class="hover:text-white">เกี่ยวกับเรา</a></li>
+          <li>เปิดทุกวัน 11:00–20:00</li>
+          <li>บางนา, กรุงเทพฯ</li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="container-x flex flex-col gap-3 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+      <p>© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> <span th:text="${shop?.name}">SLAB SKATE SUPPLY</span> · ราคารวม VAT แล้ว</p>
+      <p class="flex gap-4">
+        <a th:href="@{/pages/privacy}" class="hover:text-white">นโยบายความเป็นส่วนตัว</a>
+        <a th:href="@{/pages/terms}" class="hover:text-white">เงื่อนไขการใช้บริการ</a>
+      </p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

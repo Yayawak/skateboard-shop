@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title layout:title-pattern="$CONTENT_TITLE · $LAYOUT_TITLE" th:text="${shop?.name} ?: 'SLAB SKATE SUPPLY'">SLAB SKATE SUPPLY</title>
+  <meta name="description" content="ร้านอุปกรณ์สเก็ตบอร์ด เด็ค ทรัค ล้อ ลูกปืน รองเท้า เสื้อผ้า ส่งทั่วไทย">
+  <meta name="_csrf" th:content="${_csrf?.token}">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+  <meta property="og:site_name" th:content="${shop?.name}">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script defer th:src="@{/js/alpine-collapse.min.js}"></script>
+  <script defer th:src="@{/js/alpine.min.js}"></script>
+  <th:block layout:fragment="head"></th:block>
+</head>
+<body class="flex min-h-screen flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2">ข้ามไปเนื้อหา</a>
+
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <div id="main" class="flex-1"><main layout:fragment="content"></main></div>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+  <!-- HTMX swap targets -->
+  <div id="bag-drawer"></div>
+  <div id="modal"></div>
+  <div th:replace="~{fragments/toast :: container}"></div>
+
+  <script th:src="@{/js/htmx.min.js}"></script>
+  <script th:src="@{/js/app.js}"></script>
+  <th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

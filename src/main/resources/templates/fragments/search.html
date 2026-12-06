@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="suggestions">
+  <p th:if="${q != null and #strings.length(#strings.trim(q)) >= 2 and #lists.isEmpty(items)}" class="py-4 text-concrete-500">
+    ไม่พบสินค้าที่ตรงกับ “<span th:text="${q}"></span>”
+  </p>
+  <div th:unless="${#lists.isEmpty(items)}" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <a th:each="p : ${items}" th:href="@{/p/{s}(s=${p.slug()})}" class="group rounded-xl p-2 hover:bg-concrete-50">
+      <div class="aspect-square overflow-hidden rounded-lg bg-concrete-50 p-3">
+        <img th:if="${p.image1() != null}" th:src="|/media/${p.image1()}|" alt="" class="h-full w-full object-cover">
+        <div th:if="${p.image1() == null}" class="h-full w-full"><div th:replace="~{fragments/art :: art(${p.art()}, ${p.hue()}, 'card')}"></div></div>
+      </div>
+      <p class="mt-2 text-xs uppercase text-concrete-500" th:text="${p.brandName()}">Brand</p>
+      <p class="line-clamp-1 text-sm font-medium group-hover:underline" th:text="${p.name()}">Name</p>
+      <p class="text-sm font-semibold" th:text="${p.minPrice().display()}">฿990</p>
+    </a>
+  </div>
+  <a th:unless="${#lists.isEmpty(items)}" th:href="@{/search(q=${q})}" class="mt-3 inline-block text-sm font-semibold hover:text-accent">ดูผลลัพธ์ทั้งหมด →</a>
+</div>
+</body>
+</html>

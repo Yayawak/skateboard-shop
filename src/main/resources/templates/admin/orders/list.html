@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>คำสั่งซื้อ</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">คำสั่งซื้อ</h1></div>
+<div layout:fragment="content">
+  <div class="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+    <a th:href="@{/admin/orders(q=${q})}" class="chip whitespace-nowrap bg-white" th:classappend="${status == null or status == ''} ? 'chip-active'">ทั้งหมด</a>
+    <a th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s.name()}, q=${q})}" class="chip whitespace-nowrap bg-white"
+       th:classappend="${status == s.name()} ? 'chip-active'">
+      <span th:text="#{order.status.__${s.name()}__}">รอชำระ</span>
+      <span class="rounded-full px-1.5 text-xs" th:classappend="${status == s.name()} ? 'bg-white/20' : 'bg-concrete-100'" th:text="${counts.get(s)}">3</span>
+    </a>
+  </div>
+
+  <form th:action="@{/admin/orders}" method="get" class="mb-5 flex gap-2 md:hidden">
+    <input type="hidden" name="status" th:value="${status}">
+    <input type="search" name="q" th:value="${q}" placeholder="เลขคำสั่งซื้อ / อีเมล / เบอร์" class="input">
+    <button class="btn-primary">ค้นหา</button>
+  </form>
+  <p th:if="${q != null and q != ''}" class="mb-4 text-sm">ผลการค้นหา “<strong th:text="${q}"></strong>” · <a th:href="@{/admin/orders(status=${status})}" class="link">ล้าง</a></p>
+
+  <div class="card overflow-x-auto">
+    <table class="table min-w-[760px]">
+      <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>สินค้า</th><th class="text-right">ยอด</th><th>สถานะ</th><th>เวลา</th></tr></thead>
+      <tbody>
+        <tr th:if="${page.isEmpty()}"><td colspan="6" class="py-12 text-center text-concrete-400">ไม่มีคำสั่งซื้อ</td></tr>
+        <tr th:each="o : ${page.items()}">
+          <td><a th:href="@{/admin/orders/{n}(n=${o.orderNumber()})}" class="font-mono font-semibold hover:text-accent" th:text="${o.orderNumber()}">SK-</a></td>
+          <td>
+            <p class="font-medium" th:text="${o.customerName()}">Jay</p>
+            <p class="text-xs text-concrete-500" th:text="${o.customerPhone()}">081</p>
+          </td>
+          <td>
+            <div class="flex -space-x-2">
+              <div th:each="t : ${o.thumbs()}" class="h-9 w-9 overflow-hidden rounded-lg border-2 border-white bg-concrete-50">
+                <img th:if="${t.imageKey() != null}" th:src="|/media/${t.imageKey()}|" alt="" class="h-full w-full object-cover">
+                <div th:if="${t.imageKey() == null}" class="h-full w-full p-1"><div th:replace="~{fragments/art :: art(${t.art()}, ${t.hue()}, 'card')}"></div></div>
+              </div>
+            </div>
+          </td>
+          <td class="text-right font-semibold">
+            <span th:text="${o.total().display()}">฿</span>
+            <span th:if="${o.amountMismatch()}" class="badge ml-1 bg-danger-50 text-danger">ยอดไม่ตรง</span>
+          </td>
+          <td><span th:replace="~{fragments/status :: badge(${o.status()})}"></span></td>
+          <td class="whitespace-nowrap text-xs text-concrete-500" th:text="${@thaiTime.ago(o.placedAt())}">10 นาที</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav th:if="${page.totalPages() > 1}" class="mt-6 flex items-center justify-center gap-2 text-sm">
+    <a th:if="${page.page() > 0}" th:href="@{/admin/orders(status=${status}, q=${q}, page=${page.page() - 1})}" class="btn-outline btn-sm">←</a>
+    <span th:text="|หน้า ${page.page() + 1} / ${page.totalPages()} · ${page.total()} รายการ|">1/2</span>
+    <a th:if="${page.hasNext()}" th:href="@{/admin/orders(status=${status}, q=${q}, page=${page.page() + 1})}" class="btn-outline btn-sm">→</a>
+  </nav>
+</div>
+</body>
+</html>

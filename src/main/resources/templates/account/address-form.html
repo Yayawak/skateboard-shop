@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title th:text="${addressId != null} ? 'แก้ไขที่อยู่' : 'เพิ่มที่อยู่'">ที่อยู่</title></head>
+<body>
+<main layout:fragment="content" class="container-x max-w-2xl pt-8 md:pt-12">
+  <a th:href="${returnTo != null} ? ${returnTo} : @{/account/addresses}" class="text-sm text-concrete-600 hover:text-ink">← กลับ</a>
+  <h1 class="display mt-4 text-4xl" th:text="${addressId != null} ? 'แก้ไขที่อยู่' : 'เพิ่มที่อยู่จัดส่ง'">เพิ่มที่อยู่</h1>
+
+  <form th:action="${addressId != null} ? @{/account/addresses/{id}(id=${addressId})} : @{/account/addresses}"
+        th:object="${form}" method="post" class="mt-8 grid gap-4 sm:grid-cols-2" novalidate>
+    <input type="hidden" name="returnTo" th:value="${returnTo}">
+    <div>
+      <label class="label" for="recipientName">ชื่อผู้รับ</label>
+      <input id="recipientName" th:field="*{recipientName}" autocomplete="name" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('recipientName')}" th:errors="*{recipientName}"></p>
+    </div>
+    <div>
+      <label class="label" for="phone">เบอร์โทร</label>
+      <input id="phone" th:field="*{phone}" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812345678" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+    </div>
+    <div class="sm:col-span-2">
+      <label class="label" for="line1">บ้านเลขที่ / ซอย / ถนน</label>
+      <input id="line1" th:field="*{line1}" autocomplete="address-line1" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('line1')}" th:errors="*{line1}"></p>
+    </div>
+    <div>
+      <label class="label" for="subdistrict">แขวง / ตำบล</label>
+      <input id="subdistrict" th:field="*{subdistrict}" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('subdistrict')}" th:errors="*{subdistrict}"></p>
+    </div>
+    <div>
+      <label class="label" for="district">เขต / อำเภอ</label>
+      <input id="district" th:field="*{district}" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></p>
+    </div>
+    <div>
+      <label class="label" for="province">จังหวัด</label>
+      <input id="province" th:field="*{province}" autocomplete="address-level1" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('province')}" th:errors="*{province}"></p>
+    </div>
+    <div>
+      <label class="label" for="postalCode">รหัสไปรษณีย์</label>
+      <input id="postalCode" th:field="*{postalCode}" inputmode="numeric" maxlength="5" autocomplete="postal-code" class="input" th:errorclass="input-error">
+      <p class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"></p>
+    </div>
+    <label class="flex items-center gap-3 text-sm sm:col-span-2">
+      <input type="checkbox" th:field="*{makeDefault}" class="h-4 w-4 accent-ink"> ตั้งเป็นที่อยู่ค่าเริ่มต้น
+    </label>
+    <div class="flex gap-3 sm:col-span-2">
+      <button class="btn-primary">บันทึกที่อยู่</button>
+      <a th:href="${returnTo != null} ? ${returnTo} : @{/account/addresses}" class="btn-outline">ยกเลิก</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

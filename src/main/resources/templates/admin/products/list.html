@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>สินค้า</title></head>
+<body>
+<div layout:fragment="header" class="flex items-center justify-between gap-3">
+  <h1 class="text-lg font-semibold">สินค้า <span class="text-concrete-400" th:text="|(${page.total()})|">(30)</span></h1>
+  <a th:href="@{/admin/products/new}" class="btn-primary btn-sm">+ เพิ่มสินค้า</a>
+</div>
+<div layout:fragment="content">
+  <form th:action="@{/admin/products}" method="get" class="mb-5 flex max-w-md gap-2">
+    <input type="search" name="q" th:value="${q}" placeholder="ค้นหาชื่อ แบรนด์ หรือ SKU" class="input bg-white">
+    <button class="btn-outline">ค้นหา</button>
+  </form>
+  <div class="card overflow-x-auto">
+    <table class="table min-w-[820px]">
+      <thead><tr><th>สินค้า</th><th>หมวด</th><th class="text-right">ราคา</th><th class="text-center">ตัวเลือก</th><th class="text-right">พร้อมขาย</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr th:if="${page.isEmpty()}"><td colspan="6" class="py-12 text-center text-concrete-400">ไม่พบสินค้า</td></tr>
+        <tr th:each="p : ${page.items()}">
+          <td>
+            <a th:href="@{/admin/products/{id}(id=${p.id()})}" class="flex items-center gap-3 hover:text-accent">
+              <span class="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-concrete-50">
+                <img th:if="${p.imageKey() != null}" th:src="|/media/${p.imageKey()}|" alt="" class="h-full w-full object-cover">
+                <span th:if="${p.imageKey() == null}" class="block h-full w-full p-1"><span th:replace="~{fragments/art :: art(${p.art()}, ${p.hue()}, 'card')}"></span></span>
+              </span>
+              <span><span class="block text-xs uppercase text-concrete-500" th:text="${p.brandName()}">Baker</span><span class="font-medium" th:text="${p.name()}">Deck</span></span>
+            </a>
+          </td>
+          <td class="text-concrete-600" th:text="${p.categoryName()}">Decks</td>
+          <td class="whitespace-nowrap text-right"><span th:text="${p.minPrice()?.display()}">฿</span><span th:if="${p.maxPrice() != null and p.maxPrice().isGreaterThan(p.minPrice())}" class="text-concrete-400" th:text="| – ${p.maxPrice().display()}|"></span></td>
+          <td class="text-center" th:text="${p.variantCount()}">3</td>
+          <td class="text-right">
+            <span class="font-semibold" th:classappend="${p.available() <= 0} ? 'text-danger' : (${p.lowStock()} ? 'text-warn')" th:text="${p.available()}">12</span>
+            <span class="text-xs text-concrete-400" th:if="${p.reserved() > 0}" th:text="|(จอง ${p.reserved()})|"></span>
+          </td>
+          <td class="space-x-1 whitespace-nowrap">
+            <span th:if="${p.active()}" class="badge bg-success-50 text-success">เปิดขาย</span>
+            <span th:unless="${p.active()}" class="badge bg-concrete-100 text-concrete-500">ปิดขาย</span>
+            <span th:if="${p.featured()}" class="badge bg-accent-50 text-accent-dark">แนะนำ</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <nav th:if="${page.totalPages() > 1}" class="mt-6 flex items-center justify-center gap-2 text-sm">
+    <a th:if="${page.page() > 0}" th:href="@{/admin/products(q=${q}, page=${page.page() - 1})}" class="btn-outline btn-sm">←</a>
+    <span th:text="|หน้า ${page.page() + 1} / ${page.totalPages()}|">1/2</span>
+    <a th:if="${page.hasNext()}" th:href="@{/admin/products(q=${q}, page=${page.page() + 1})}" class="btn-outline btn-sm">→</a>
+  </nav>
+</div>
+</body>
+</html>

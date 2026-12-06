@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title th:text="|ชำระเงิน ${order.orderNumber()}|">ชำระเงิน</title></head>
+<body>
+<main layout:fragment="content" class="container-x max-w-5xl pt-8 md:pt-12">
+  <div th:if="${param.placed}" class="mb-8 flex items-start gap-4 rounded-2xl bg-success-50 p-5 text-success">
+    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-success text-white">✓</span>
+    <div>
+      <p class="font-semibold">สั่งซื้อสำเร็จ — ระบบจองสินค้าไว้ให้แล้ว</p>
+      <p class="text-sm">ชำระเงินและแนบสลิปภายในเวลาที่กำหนด เพื่อไม่ให้คำสั่งซื้อหมดอายุ</p>
+    </div>
+  </div>
+
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow">คำสั่งซื้อ <span th:text="${order.orderNumber()}">SK-…</span></p>
+      <h1 class="display text-4xl md:text-6xl">ชำระเงิน</h1>
+    </div>
+    <div th:if="${order.paymentDueAt() != null}" class="rounded-2xl bg-ink px-5 py-3 text-white"
+         th:x-data="|{ due: ${order.paymentDueAt().toEpochMilli()}, left: '' }|"
+         x-init="const tick = () => { let s = Math.max(0, Math.floor((due - Date.now()) / 1000)); const h = Math.floor(s / 3600); const m = Math.floor(s % 3600 / 60); s = s % 60; left = [h, m, s].map(n => String(n).padStart(2, '0')).join(':'); }; tick(); setInterval(tick, 1000)">
+      <p class="text-xs uppercase tracking-widest text-white/60">เหลือเวลาชำระ</p>
+      <p class="font-display text-3xl tabular-nums" x-text="left" th:text="${@thaiTime.remaining(order.paymentDueAt())}">23:59:59</p>
+    </div>
+  </div>
+
+  <div class="grid gap-8 md:grid-cols-2">
+    <!-- QR + bank -->
+    <section class="card p-6 text-center md:p-8">
+      <p class="eyebrow mb-2">สแกนจ่ายด้วยแอปธนาคาร</p>
+      <p class="font-display text-5xl" th:text="${order.total().display()}">฿3,840</p>
+      <div class="mx-auto my-6 w-64 rounded-2xl border border-concrete-200 bg-white p-3">
+        <div class="mb-2 rounded-lg bg-[#0e3c6e] py-1.5 text-xs font-bold tracking-widest text-white">THAI QR PAYMENT</div>
+        <img th:src="@{/orders/{n}/qr.png(n=${order.orderNumber()})}" alt="QR PromptPay พร้อมยอดเงิน" class="aspect-square w-full">
+        <p class="mt-1 text-xs text-concrete-500">PromptPay</p>
+      </div>
+      <div class="rounded-xl bg-concrete-50 p-4 text-left text-sm">
+        <p class="mb-2 font-semibold">หรือโอนเข้าบัญชี</p>
+        <p th:text="${bank.bankName()}">ธนาคาร</p>
+        <p class="text-concrete-600" th:text="${bank.accountName()}">ชื่อบัญชี</p>
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <span class="font-mono text-lg font-semibold tracking-wide" th:text="${bank.accountNumber()}">123-4-56789-0</span>
+          <button type="button" class="btn-outline btn-sm" th:data-copy="${#strings.replace(bank.accountNumber(), '-', '')}">คัดลอก</button>
+        </div>
+        <div class="mt-2 flex items-center justify-between gap-2 border-t border-concrete-200 pt-2">
+          <span>ยอดที่ต้องโอน <strong th:text="${order.total().display()}">฿3,840</strong></span>
+          <button type="button" class="btn-outline btn-sm" th:data-copy="${order.total().plain()}">คัดลอกยอด</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload -->
+    <section class="card p-6 md:p-8">
+      <h2 class="mb-1 text-lg font-semibold">แนบสลิปการโอน</h2>
+      <p class="mb-5 text-sm text-concrete-600">ร้านจะตรวจสอบและยืนยันภายในวัน (ปกติไม่เกิน 2 ชม. ในเวลาทำการ)</p>
+
+      <div th:if="${order.lastRejectReason() != null}" class="mb-5 rounded-xl border border-danger/30 bg-danger-50 p-4 text-sm text-danger">
+        <p class="font-semibold">สลิปก่อนหน้าถูกปฏิเสธ</p>
+        <p th:text="|เหตุผล: ${order.lastRejectReason()}|">เหตุผล</p>
+      </div>
+
+      <form th:action="@{/orders/{n}/payment-proof(n=${order.orderNumber()})}" method="post" enctype="multipart/form-data"
+            class="space-y-4" x-data="{ preview: null, name: '', busy: false }" @submit="busy = true">
+        <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-concrete-300 p-6 text-center transition hover:border-ink"
+               :class="preview || name ? 'border-ink bg-concrete-50' : ''">
+          <input type="file" name="slip" accept="image/jpeg,image/png,image/webp,application/pdf" required class="sr-only"
+                 @change="const f = $event.target.files[0]; name = f ? f.name : ''; preview = f && f.type.startsWith('image/') ? URL.createObjectURL(f) : null">
+          <img x-show="preview" x-cloak :src="preview" alt="ตัวอย่างสลิป" class="max-h-56 rounded-lg">
+          <template x-if="!preview">
+            <div>
+              <p class="text-3xl">🧾</p>
+              <p class="font-semibold" x-text="name || 'เลือกไฟล์สลิป'">เลือกไฟล์สลิป</p>
+              <p class="text-xs text-concrete-500">JPG, PNG, WEBP หรือ PDF · ไม่เกิน 5 MB</p>
+            </div>
+          </template>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="label" for="amount">ยอดที่โอน (บาท)</label>
+            <input id="amount" name="amount" type="number" step="0.01" min="0" class="input" th:value="${order.total().plain()}">
+          </div>
+          <div>
+            <label class="label" for="transferredAt">เวลาโอน</label>
+            <input id="transferredAt" name="transferredAt" type="datetime-local" class="input" th:value="${nowInput}">
+          </div>
+        </div>
+        <button class="btn-primary btn-block py-4" :disabled="busy">
+          <span x-show="!busy">ส่งสลิป</span><span x-show="busy" x-cloak>กำลังอัปโหลด…</span>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Order summary -->
+  <section class="mt-10">
+    <details class="group card p-6">
+      <summary class="flex cursor-pointer list-none items-center justify-between font-semibold">
+        <span>รายการสินค้า (<span th:text="${order.itemCount()}">2</span> ชิ้น) · ส่งถึง <span th:text="${order.address().recipientName()}">Jay</span></span>
+        <span class="transition group-open:rotate-180">▾</span>
+      </summary>
+      <ul class="mt-4 divide-y divide-concrete-100 text-sm">
+        <li th:each="i : ${order.items()}" class="flex justify-between py-3">
+          <span><span th:text="${i.productName()}">Deck</span> <span class="text-concrete-500" th:text="${i.option()}"></span> × <span th:text="${i.quantity()}">1</span></span>
+          <span th:text="${i.lineTotal().display()}">฿2,190</span>
+        </li>
+      </ul>
+      <p class="mt-3 text-sm text-concrete-600" th:text="${order.address().singleLine()}">address</p>
+    </details>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
+      <a th:href="@{/account/orders/{n}(n=${order.orderNumber()})}" class="link">ดูรายละเอียดคำสั่งซื้อ</a>
+      <form th:if="${order.canCustomerCancel()}" th:action="@{/account/orders/{n}/cancel(n=${order.orderNumber()})}" method="post"
+            onsubmit="return confirm('ยืนยันยกเลิกคำสั่งซื้อนี้?')">
+        <button class="text-concrete-500 underline underline-offset-4 hover:text-danger">ยกเลิกคำสั่งซื้อ</button>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- min/max/compareAt are Money; large=true for PDP -->
+<p th:fragment="price(min, max, compareAt, large)" class="flex flex-wrap items-baseline gap-x-2"
+   th:classappend="${large} ? 'text-2xl' : 'text-[15px]'">
+  <span class="font-semibold" th:classappend="${compareAt != null and compareAt.isGreaterThan(min)} ? 'text-accent'">
+    <th:block th:text="${min.display()}">฿2,190</th:block><th:block th:if="${max != null and max.isGreaterThan(min)}" th:text="| – ${max.display()}|"></th:block>
+  </span>
+  <span th:if="${compareAt != null and compareAt.isGreaterThan(min)}" class="text-concrete-400 line-through"
+        th:classappend="${large} ? 'text-lg' : 'text-sm'" th:text="${compareAt.display()}">฿2,590</span>
+</p>
+</body>
+</html>

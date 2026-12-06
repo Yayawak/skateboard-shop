@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>ที่อยู่จัดส่ง</title></head>
+<body>
+<main layout:fragment="content" class="container-x max-w-5xl pt-8 md:pt-12">
+  <div th:replace="~{fragments/account :: nav}"></div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div th:each="a : ${addresses}" class="card flex flex-col p-5" th:classappend="${a.isDefault()} ? 'border-ink'">
+      <div class="flex items-start justify-between gap-2">
+        <p class="font-semibold" th:text="${a.recipientName()}">Jay</p>
+        <span th:if="${a.isDefault()}" class="badge bg-ink text-white">ค่าเริ่มต้น</span>
+      </div>
+      <p class="text-sm text-concrete-600" th:text="${a.phone()}">081</p>
+      <p class="mt-2 flex-1 text-sm text-concrete-700" th:text="${a.singleLine()}">addr</p>
+      <div class="mt-4 flex flex-wrap gap-2 text-sm">
+        <a th:href="@{/account/addresses/{id}/edit(id=${a.id()})}" class="btn-outline btn-sm">แก้ไข</a>
+        <form th:unless="${a.isDefault()}" th:action="@{/account/addresses/{id}/default(id=${a.id()})}" method="post">
+          <button class="btn-ghost btn-sm">ตั้งเป็นค่าเริ่มต้น</button>
+        </form>
+        <form th:action="@{/account/addresses/{id}/delete(id=${a.id()})}" method="post" onsubmit="return confirm('ลบที่อยู่นี้?')">
+          <button class="btn-ghost btn-sm text-danger">ลบ</button>
+        </form>
+      </div>
+    </div>
+    <a th:href="@{/account/addresses/new}" class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-concrete-300 text-concrete-600 transition hover:border-ink hover:text-ink">
+      <span class="text-3xl">+</span><span class="font-semibold">เพิ่มที่อยู่ใหม่</span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

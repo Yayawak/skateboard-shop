@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title layout:title-pattern="$CONTENT_TITLE · Admin">Admin</title>
+  <meta name="_csrf" th:content="${_csrf?.token}">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+  <meta name="robots" content="noindex">
+  <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script defer th:src="@{/js/alpine-collapse.min.js}"></script>
+  <script defer th:src="@{/js/alpine.min.js}"></script>
+</head>
+<body class="bg-concrete-50" x-data="{ menu: false }">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <div class="fixed inset-0 z-40 bg-ink/40 lg:hidden" x-show="menu" x-cloak @click="menu = false"></div>
+  <aside class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ink text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+         :class="menu ? 'translate-x-0' : '-translate-x-full'">
+    <a th:href="@{/admin}" class="flex h-16 items-center gap-2 border-b border-white/10 px-5">
+      <span class="grid h-8 w-8 -rotate-6 place-items-center rounded-md bg-accent font-display text-ink">S</span>
+      <span class="display text-lg">Back office</span>
+    </a>
+    <nav class="flex-1 space-y-0.5 overflow-y-auto p-3 text-sm" aria-label="เมนูหลังร้าน">
+      <th:block th:each="item : ${ {'dashboard:/admin:แดชบอร์ด:▦', 'orders:/admin/orders:คำสั่งซื้อ:🧾', 'products:/admin/products:สินค้า:🛹', 'inventory:/admin/inventory:สต็อก:📦', 'categories:/admin/categories:หมวดหมู่:🗂', 'brands:/admin/brands:แบรนด์:🏷', 'banners:/admin/banners:แบนเนอร์หน้าแรก:🖼', 'customers:/admin/customers:ลูกค้า:👥'} }"
+                th:with="parts=${#strings.arraySplit(item, ':')}">
+        <a th:href="@{${parts[1]}}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+           th:classappend="${nav == parts[0]} ? 'bg-white text-ink font-semibold' : 'text-white/70 hover:bg-white/10 hover:text-white'">
+          <span class="w-5 text-center" th:text="${parts[3]}">▦</span><span th:text="${parts[2]}">Dashboard</span>
+        </a>
+      </th:block>
+    </nav>
+    <div class="border-t border-white/10 p-4 text-sm">
+      <a th:href="@{/}" target="_blank" class="mb-3 block text-white/70 hover:text-white">ดูหน้าร้าน ↗</a>
+      <p class="truncate text-white/50" sec:authentication="principal.email">admin@</p>
+      <form th:action="@{/logout}" method="post"><button class="mt-1 text-white/70 hover:text-accent">ออกจากระบบ</button></form>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-concrete-200 bg-white px-4 lg:px-8">
+      <button class="rounded-lg p-2 hover:bg-concrete-100 lg:hidden" @click="menu = true" aria-label="เมนู">☰</button>
+      <div class="min-w-0 flex-1" layout:fragment="header"><h1 class="truncate text-lg font-semibold">Admin</h1></div>
+      <form th:action="@{/admin/orders}" method="get" class="hidden md:block">
+        <input type="search" name="q" placeholder="ค้นหาเลขคำสั่งซื้อ / อีเมล / เบอร์" class="input w-72 py-2">
+      </form>
+    </header>
+    <main class="flex-1 p-4 lg:p-8"><div layout:fragment="content"></div></main>
+  </div>
+</div>
+<div th:replace="~{fragments/toast :: container}"></div>
+<script th:src="@{/js/htmx.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

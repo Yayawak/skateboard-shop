@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title th:text="${order.orderNumber()}">Order</title></head>
+<body>
+<div layout:fragment="header" class="flex items-center gap-3">
+  <a th:href="@{/admin/orders}" class="text-concrete-500 hover:text-ink" aria-label="กลับ">←</a>
+  <h1 class="truncate font-mono text-lg font-semibold" th:text="${order.orderNumber()}">SK-</h1>
+  <span th:replace="~{fragments/status :: badge(${order.status()})}"></span>
+</div>
+<div layout:fragment="content" class="grid gap-6 xl:grid-cols-12" th:with="s=${order.status().name()}">
+
+  <!-- LEFT: order facts -->
+  <div class="space-y-6 xl:col-span-7">
+    <section class="card p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-semibold">รายการสินค้า (<span th:text="${order.itemCount()}">2</span>)</h2>
+        <p class="text-xs text-concrete-500" th:text="|สั่งเมื่อ ${@thaiTime.format(order.placedAt())}|">สั่งเมื่อ</p>
+      </div>
+      <ul class="divide-y divide-concrete-100">
+        <li th:each="i : ${order.items()}" class="flex items-center gap-4 py-3 text-sm">
+          <div class="h-14 w-14 shrink-0 rounded-lg bg-concrete-50 p-1"><div th:replace="~{fragments/art :: art(${i.art()}, ${i.hue()}, 'card')}"></div></div>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium"><span th:text="${i.brand()}">Baker</span> · <span th:text="${i.productName()}">Deck</span></p>
+            <p class="text-concrete-500"><span th:text="${i.option()}">Width: 8.25"</span> · <span class="font-mono" th:text="${i.sku()}">SKU</span></p>
+          </div>
+          <p class="whitespace-nowrap text-concrete-600" th:text="|${i.unitPrice().display()} × ${i.quantity()}|">x1</p>
+          <p class="w-24 text-right font-semibold" th:text="${i.lineTotal().display()}">฿</p>
+        </li>
+      </ul>
+      <dl class="mt-3 space-y-1.5 border-t border-concrete-200 pt-3 text-sm">
+        <div class="flex justify-between"><dt class="text-concrete-600">ยอดสินค้า</dt><dd th:text="${order.subtotal().display()}"></dd></div>
+        <div class="flex justify-between"><dt class="text-concrete-600">ค่าส่ง</dt><dd th:text="${order.shippingFee().isZero()} ? 'ฟรี' : ${order.shippingFee().display()}"></dd></div>
+        <div class="flex justify-between text-base font-semibold"><dt>ยอดที่ต้องได้รับ</dt><dd th:text="${order.total().display()}"></dd></div>
+      </dl>
+    </section>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="card p-5 text-sm">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="font-semibold">ที่อยู่จัดส่ง</h2>
+          <button type="button" class="btn-outline btn-sm" th:data-copy="${order.address().forCarrier()}">คัดลอกไปวางในเว็บขนส่ง</button>
+        </div>
+        <p class="font-semibold" th:text="${order.address().recipientName()}">Jay</p>
+        <p th:text="${order.address().phone()}">081</p>
+        <p class="mt-1 text-concrete-600" th:text="${order.address().singleLine()}">addr</p>
+      </section>
+      <section class="card p-5 text-sm">
+        <h2 class="mb-3 font-semibold">ลูกค้า</h2>
+        <p class="font-semibold" th:text="${order.customerName()}">Jay</p>
+        <p class="text-concrete-600" th:text="${order.customerEmail()}">email</p>
+        <a th:href="@{/admin/orders(q=${order.customerEmail()})}" class="mt-2 inline-block link">คำสั่งซื้ออื่นของลูกค้านี้</a>
+      </section>
+    </div>
+
+    <section class="card p-5 text-sm">
+      <h2 class="mb-4 font-semibold">ประวัติ (audit trail)</h2>
+      <ol class="space-y-4">
+        <li th:each="h : ${order.history()}" class="flex gap-3">
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" th:classappend="${h.isNote()} ? 'bg-concrete-300' : 'bg-ink'"></span>
+          <div class="min-w-0 flex-1">
+            <p th:if="${!h.isNote()}">
+              <span th:if="${h.from() != null}" class="text-concrete-500" th:text="|#{order.status.__${h.from().name()}__} → |"></span>
+              <strong th:text="#{order.status.__${h.to().name()}__}">สถานะ</strong>
+            </p>
+            <p th:if="${h.note() != null}" class="text-concrete-700" th:text="${h.note()}">note</p>
+            <p class="text-xs text-concrete-400"><span th:text="${@thaiTime.format(h.at())}"></span> · <span class="font-mono" th:text="${h.actor()}">admin:1</span></p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section th:if="${#lists.size(order.paymentAttempts()) > 1}" class="card p-5 text-sm">
+      <h2 class="mb-3 font-semibold">ประวัติการชำระเงิน</h2>
+      <ul class="divide-y divide-concrete-100">
+        <li th:each="p : ${order.paymentAttempts()}" class="flex items-center justify-between gap-3 py-2">
+          <span th:text="${@thaiTime.format(p.createdAt())}"></span>
+          <span class="badge bg-concrete-100" th:text="#{payment.status.__${p.status().name()}__}">status</span>
+          <span class="min-w-0 flex-1 truncate text-concrete-500" th:text="${p.rejectReason()}"></span>
+          <a th:if="${p.hasProof()}" th:href="@{/orders/{n}/payments/{id}/proof(n=${order.orderNumber()}, id=${p.id()})}" target="_blank" class="link">สลิป</a>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- RIGHT: action panel (only what the state machine allows) -->
+  <div class="space-y-6 xl:col-span-5">
+    <div class="xl:sticky xl:top-24 space-y-6">
+
+      <!-- Waiting for customer -->
+      <section th:if="${s == 'PENDING_PAYMENT'}" class="card p-5">
+        <p class="eyebrow mb-2">สถานะ</p>
+        <p class="font-semibold">รอลูกค้าชำระเงิน</p>
+        <p class="text-sm text-concrete-600" th:if="${order.paymentDueAt() != null}"
+           th:text="|หมดอายุ ${@thaiTime.format(order.paymentDueAt())} (อีก ${@thaiTime.remaining(order.paymentDueAt())})|">หมดอายุ</p>
+        <p class="mt-2 text-xs text-concrete-500">สต็อกถูกจองไว้แล้ว — ถ้าไม่ชำระ ระบบจะคืนสต็อกอัตโนมัติ</p>
+      </section>
+
+      <!-- Review slip -->
+      <section th:if="${s == 'PAYMENT_REVIEW' and order.payment() != null}" class="card overflow-hidden border-accent ring-1 ring-accent"
+               th:with="p=${order.payment()}">
+        <div class="bg-accent-50 px-5 py-3"><p class="font-semibold text-accent-dark">ตรวจสลิปการโอน</p></div>
+        <div class="p-5">
+          <div class="mb-4 grid grid-cols-2 gap-3 text-sm">
+            <div class="rounded-xl bg-concrete-50 p-3"><p class="text-xs text-concrete-500">ยอดที่ต้องได้รับ</p><p class="text-lg font-semibold" th:text="${p.amountDue().display()}">฿</p></div>
+            <div class="rounded-xl p-3" th:classappend="${p.amountMismatch()} ? 'bg-danger-50 text-danger' : 'bg-success-50 text-success'">
+              <p class="text-xs opacity-80">ลูกค้าแจ้งว่าโอน</p>
+              <p class="text-lg font-semibold" th:text="${p.amountDeclared() != null} ? ${p.amountDeclared().display()} : '—'">฿</p>
+            </div>
+          </div>
+          <p class="mb-3 text-xs text-concrete-500" th:if="${p.transferredAt() != null}" th:text="|เวลาโอน (ตามที่แจ้ง): ${@thaiTime.format(p.transferredAt())}|"></p>
+          <a th:if="${p.hasProof()}" th:href="@{/orders/{n}/payments/{id}/proof(n=${order.orderNumber()}, id=${p.id()})}" target="_blank"
+             class="block overflow-hidden rounded-xl border border-concrete-200 bg-concrete-50" title="เปิดสลิปขนาดเต็ม">
+            <img th:unless="${p.proofIsPdf()}" th:src="@{/orders/{n}/payments/{id}/proof(n=${order.orderNumber()}, id=${p.id()})}" alt="สลิปการโอน" class="mx-auto max-h-[420px] object-contain">
+            <p th:if="${p.proofIsPdf()}" class="p-6 text-center text-sm font-semibold">📄 เปิดสลิป (PDF)</p>
+          </a>
+          <form th:action="@{/admin/orders/{n}/payment/verify(n=${order.orderNumber()})}" method="post" class="mt-4">
+            <input type="hidden" name="version" th:value="${order.version()}">
+            <button class="btn-primary btn-block py-3.5">✓ ยืนยันการชำระเงิน (ตัดสต็อก)</button>
+          </form>
+          <form th:action="@{/admin/orders/{n}/payment/reject(n=${order.orderNumber()})}" method="post" class="mt-3" x-data="{ open: false, reason: '' }">
+            <input type="hidden" name="version" th:value="${order.version()}">
+            <button type="button" class="btn-danger btn-block" @click="open = !open" x-show="!open">ปฏิเสธสลิป</button>
+            <div x-show="open" x-cloak class="space-y-2 rounded-xl border border-danger/30 p-3">
+              <p class="text-sm font-semibold text-danger">เหตุผลที่ปฏิเสธ (ลูกค้าจะเห็น)</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="chip text-xs" @click="reason = 'ยอดเงินไม่ตรงกับคำสั่งซื้อ'">ยอดไม่ตรง</button>
+                <button type="button" class="chip text-xs" @click="reason = 'สลิปไม่ชัด กรุณาแนบใหม่'">สลิปไม่ชัด</button>
+                <button type="button" class="chip text-xs" @click="reason = 'ไม่พบยอดเงินเข้าบัญชี'">ไม่พบยอดเข้า</button>
+              </div>
+              <input name="reason" x-model="reason" required class="input" placeholder="ระบุเหตุผล">
+              <div class="flex gap-2"><button class="btn-danger flex-1">ยืนยันปฏิเสธ</button><button type="button" class="btn-ghost" @click="open = false">ยกเลิก</button></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Start packing -->
+      <section th:if="${s == 'PAID'}" class="card p-5">
+        <p class="eyebrow mb-2">ขั้นต่อไป</p>
+        <p class="mb-4 font-semibold">ชำระเงินแล้ว — เริ่มแพ็กสินค้า</p>
+        <form th:action="@{/admin/orders/{n}/processing(n=${order.orderNumber()})}" method="post">
+          <input type="hidden" name="version" th:value="${order.version()}">
+          <button class="btn-primary btn-block py-3.5">📦 เริ่มแพ็กสินค้า</button>
+        </form>
+      </section>
+
+      <!-- Ship -->
+      <section th:if="${s == 'PROCESSING'}" class="card p-5" x-data="{ carrier: 'THAILAND_POST' }">
+        <p class="eyebrow mb-2">ขั้นต่อไป</p>
+        <p class="font-semibold">บันทึกการจัดส่ง</p>
+        <p class="mb-4 text-sm text-concrete-600">สร้างรายการส่งในเว็บ/แอปขนส่ง แล้วนำเลขพัสดุมากรอกที่นี่</p>
+        <form th:action="@{/admin/orders/{n}/shipment(n=${order.orderNumber()})}" method="post" class="space-y-3">
+          <input type="hidden" name="version" th:value="${order.version()}">
+          <div>
+            <label class="label" for="carrier">บริษัทขนส่ง</label>
+            <select id="carrier" name="carrier" class="input" x-model="carrier">
+              <option th:each="c : ${carriers}" th:value="${c.name()}" th:text="${c.displayName}" th:data-example="${c.example()}">ไปรษณีย์ไทย</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="trackingNumber">เลขพัสดุ</label>
+            <input id="trackingNumber" name="trackingNumber" required class="input font-mono uppercase" autocomplete="off"
+                   :placeholder="$el.form.carrier.selectedOptions[0]?.dataset.example">
+            <p class="mt-1 text-xs text-concrete-500">ระบบตรวจรูปแบบเลขตามบริษัทขนส่ง — ถ้าผิด สถานะจะไม่เปลี่ยน</p>
+          </div>
+          <div>
+            <label class="label" for="shippedOn">วันที่ส่ง</label>
+            <input id="shippedOn" name="shippedOn" type="date" class="input" th:value="${today}">
+          </div>
+          <button class="btn-primary btn-block py-3.5">🚚 ยืนยันจัดส่ง</button>
+        </form>
+      </section>
+
+      <!-- Shipped -->
+      <section th:if="${order.shipment() != null}" class="card p-5" th:with="sh=${order.shipment()}">
+        <p class="eyebrow mb-2">การจัดส่ง</p>
+        <p class="font-semibold" th:text="${sh.carrier().displayName}">ไปรษณีย์ไทย</p>
+        <p class="font-mono text-xl font-semibold tracking-wider" th:text="${sh.trackingNumber()}">EF</p>
+        <p class="text-sm text-concrete-500" th:text="|ส่งเมื่อ ${@thaiTime.date(sh.shippedOn())}|"></p>
+        <a th:if="${sh.trackingUrl() != null}" th:href="${sh.trackingUrl()}" target="_blank" rel="noopener" class="mt-2 inline-block link">เปิดหน้าติดตามพัสดุ ↗</a>
+
+        <form th:if="${s == 'SHIPPED'}" th:action="@{/admin/orders/{n}/complete(n=${order.orderNumber()})}" method="post" class="mt-4">
+          <input type="hidden" name="version" th:value="${order.version()}">
+          <button class="btn-primary btn-block py-3.5">✓ ลูกค้าได้รับแล้ว — ปิดคำสั่งซื้อ</button>
+        </form>
+        <details th:if="${s == 'SHIPPED'}" class="mt-3 text-sm">
+          <summary class="cursor-pointer text-concrete-600">แก้ไขเลขพัสดุ (กรอกผิด)</summary>
+          <form th:action="@{/admin/orders/{n}/shipment/correct(n=${order.orderNumber()})}" method="post" class="mt-3 space-y-2">
+            <select name="carrier" class="input">
+              <option th:each="c : ${carriers}" th:value="${c.name()}" th:selected="${c == sh.carrier()}" th:text="${c.displayName}">c</option>
+            </select>
+            <input name="trackingNumber" required class="input font-mono uppercase" th:value="${sh.trackingNumber()}">
+            <button class="btn-outline btn-block">บันทึกเลขใหม่</button>
+          </form>
+        </details>
+      </section>
+
+      <!-- Cancel -->
+      <section th:if="${order.status().isAdminCancellable()}" class="card p-5" x-data="{ open: false }">
+        <button type="button" class="text-sm text-concrete-500 underline underline-offset-4 hover:text-danger" @click="open = !open">ยกเลิกคำสั่งซื้อ…</button>
+        <form x-show="open" x-cloak th:action="@{/admin/orders/{n}/cancel(n=${order.orderNumber()})}" method="post" class="mt-3 space-y-2">
+          <input type="hidden" name="version" th:value="${order.version()}">
+          <p class="text-sm text-concrete-600" th:if="${order.status().isStockCommitted()}">ชำระเงินแล้ว: สินค้าจะถูก<strong>คืนเข้าสต็อก</strong> และต้องโอนเงินคืนลูกค้าเอง (บันทึกเหตุผลไว้)</p>
+          <p class="text-sm text-concrete-600" th:unless="${order.status().isStockCommitted()}">ยังไม่ชำระ: สต็อกที่จองไว้จะถูกปล่อยคืน</p>
+          <input name="reason" required class="input" placeholder="เหตุผล เช่น ลูกค้าขอยกเลิก / โอนเงินคืนแล้ว">
+          <button class="btn-danger btn-block">ยืนยันยกเลิก</button>
+        </form>
+      </section>
+
+      <section th:if="${s == 'COMPLETED'}" class="rounded-2xl bg-success-50 p-5 text-success">
+        <p class="font-semibold">✓ คำสั่งซื้อสำเร็จ</p>
+      </section>
+      <section th:if="${s == 'CANCELLED' or s == 'EXPIRED'}" class="rounded-2xl bg-concrete-100 p-5 text-concrete-600">
+        <p class="font-semibold" th:text="#{order.status.__${s}__}">ยกเลิก</p>
+        <p class="text-sm">สต็อกถูกคืนแล้ว</p>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>วิธีสั่งซื้อ</title></head>
+<body>
+<main layout:fragment="content" class="container-x pt-10 md:pt-14">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <aside class="lg:col-span-3"><div class="lg:sticky lg:top-28" th:replace="~{fragments/help :: nav}"></div></aside>
+    <article class="prose-shop max-w-3xl lg:col-span-9">
+      <p class="eyebrow">How to order</p>
+      <h1 class="display mt-2 text-4xl md:text-6xl">วิธีสั่งซื้อ</h1>
+      <p class="mt-4 text-lg">สั่งง่าย 4 ขั้น — ระบบจองสินค้าให้ทันทีที่กดสั่งซื้อ ไม่ต้องกลัวของหมดระหว่างโอน</p>
+      <h2>1. เลือกสินค้า</h2>
+      <p>เลือกขนาด (หน้ากว้างเด็ค / ขนาดล้อ / ไซซ์รองเท้า) แล้วกด <strong>เพิ่มลงตะกร้า</strong> — ใส่ตะกร้าได้โดยไม่ต้องสมัครสมาชิก</p>
+      <h2>2. ชำระเงิน</h2>
+      <p>กด <strong>ชำระเงิน</strong> ระบบจะให้เข้าสู่ระบบหรือสมัครสมาชิก (ใช้เวลาไม่ถึงนาที) ตะกร้าของคุณจะถูกเก็บไว้ จากนั้นเลือกที่อยู่และกด <strong>ยืนยันคำสั่งซื้อ</strong></p>
+      <h2>3. โอนเงินภายใน 24 ชม.</h2>
+      <ul>
+        <li>สแกน QR PromptPay ที่มียอดเงินฝังไว้แล้ว หรือโอนเข้าบัญชีร้าน</li>
+        <li>แนบสลิปในหน้าคำสั่งซื้อ (JPG, PNG, WEBP หรือ PDF)</li>
+        <li>ถ้าไม่ชำระภายใน 24 ชม. คำสั่งซื้อจะหมดอายุและสินค้ากลับเข้าสต็อกอัตโนมัติ</li>
+      </ul>
+      <h2>4. รอรับของ</h2>
+      <p>ร้านตรวจสลิป แพ็กสินค้า และส่งเลขพัสดุให้ติดตามได้ในหน้า <a class="link" th:href="@{/account/orders}">คำสั่งซื้อของฉัน</a></p>
+    </article>
+  </div>
+</main>
+</body>
+</html>

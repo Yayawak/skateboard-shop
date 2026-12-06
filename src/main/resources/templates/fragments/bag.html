@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Header badge; swapped out-of-band after bag changes -->
+<span th:fragment="count(n)" id="bag-count"
+      class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white"
+      th:classappend="${n == null or n == 0} ? 'hidden'" th:text="${n}">0</span>
+<span th:fragment="countOob(n)" id="bag-count" hx-swap-oob="true"
+      class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white"
+      th:classappend="${n == null or n == 0} ? 'hidden'" th:text="${n}">0</span>
+
+<!-- Slide-in mini bag (docs/08 §4.6) -->
+<div th:fragment="drawer" x-data="{ open: true }" x-init="$nextTick(() => $refs.panel.focus())"
+     @keydown.escape.window="open = false; setTimeout(() => $el.remove(), 250)"
+     class="fixed inset-0 z-50" role="dialog" aria-label="ตะกร้า">
+  <div class="absolute inset-0 bg-ink/40 transition" :class="open ? 'opacity-100' : 'opacity-0'"
+       @click="open = false; setTimeout(() => $el.parentElement.remove(), 250)"></div>
+  <aside x-ref="panel" tabindex="-1"
+         class="absolute inset-y-0 right-0 flex w-full max-w-md animate-slide-in flex-col bg-white shadow-2xl outline-none transition-transform duration-200"
+         :class="open ? 'translate-x-0' : 'translate-x-full'">
+    <div class="flex items-center justify-between border-b border-concrete-200 px-5 py-4">
+      <p th:if="${justAdded != null}" class="flex items-center gap-2 font-semibold text-success">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>
+        เพิ่มลงตะกร้าแล้ว
+      </p>
+      <p th:if="${justAdded == null}" class="display text-2xl">ตะกร้า <span class="text-concrete-400" th:text="|(${cart.itemCount()})|">(2)</span></p>
+      <button class="rounded-full p-2 hover:bg-concrete-100" aria-label="ปิด"
+              @click="open = false; setTimeout(() => $el.closest('[role=dialog]').remove(), 250)">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-5">
+      <div th:if="${cart.isEmpty()}" class="flex h-full flex-col items-center justify-center gap-4 py-16 text-center">
+        <div class="h-24 w-24 opacity-70"><div th:replace="~{fragments/art :: art('deck', 18, 'tile')}"></div></div>
+        <p class="font-display text-2xl uppercase">ตะกร้ายังว่าง</p>
+        <a th:href="@{/new}" class="btn-primary">ดูของเข้าใหม่</a>
+      </div>
+      <ul th:unless="${cart.isEmpty()}" class="divide-y divide-concrete-100">
+        <li th:each="line : ${cart.lines()}" class="flex gap-4 py-4"
+            th:classappend="${justAdded != null and line.variant().variantId() == justAdded.variantId()} ? 'bg-accent-50/60 -mx-5 px-5'">
+          <a th:href="@{/p/{s}(s=${line.variant().productSlug()})}" class="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-concrete-50 p-2">
+            <img th:if="${line.variant().imageKey() != null}" th:src="|/media/${line.variant().imageKey()}|" alt="" class="h-full w-full object-cover">
+            <div th:if="${line.variant().imageKey() == null}" class="h-full w-full"><div th:replace="~{fragments/art :: art(${line.variant().art()}, ${line.variant().hue()}, 'card')}"></div></div>
+          </a>
+          <div class="min-w-0 flex-1 text-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-concrete-500" th:text="${line.variant().brandName()}">Baker</p>
+            <p class="font-medium" th:text="${line.variant().productName()}">Brand Logo Deck</p>
+            <p class="text-concrete-500"><span th:text="${line.variant().optionLabel()}">Width: 8.25"</span> · x<span th:text="${line.quantity()}">1</span></p>
+            <p th:unless="${line.ok()}" class="mt-1 text-xs font-medium text-danger">ต้องแก้ไขในตะกร้า</p>
+          </div>
+          <p class="text-sm font-semibold" th:text="${line.lineTotal().display()}">฿2,190</p>
+        </li>
+      </ul>
+    </div>
+
+    <div th:unless="${cart.isEmpty()}" class="space-y-4 border-t border-concrete-200 px-5 py-5">
+      <div th:if="${freeRemaining != null}">
+        <p class="mb-2 text-sm" th:if="${freeRemaining.isPositive()}">อีก <strong th:text="${freeRemaining.display()}">฿310</strong> ส่งฟรี 🛹</p>
+        <p class="mb-2 text-sm font-semibold text-success" th:unless="${freeRemaining.isPositive()}">ได้สิทธิ์ส่งฟรีแล้ว!</p>
+        <div class="h-1.5 overflow-hidden rounded-full bg-concrete-100"><div class="h-full rounded-full bg-accent transition-all" th:style="|width: ${freeProgress}%|"></div></div>
+      </div>
+      <div class="flex items-baseline justify-between">
+        <span class="text-sm text-concrete-600">ยอดสินค้า</span>
+        <span class="text-lg font-semibold" th:text="${cart.subtotal().display()}">฿3,840</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <a th:href="@{/bag}" class="btn-outline" th:text="|ดูตะกร้า (${cart.itemCount()})|">ดูตะกร้า (2)</a>
+        <a th:href="@{/checkout}" class="btn-primary">ชำระเงิน</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<th:block th:fragment="drawerWithCount">
+  <div th:replace="~{:: drawer}"></div>
+  <span th:replace="~{:: countOob(${bagCount})}"></span>
+</th:block>
+</body>
+</html>

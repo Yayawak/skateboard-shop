@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>แดชบอร์ด</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">แดชบอร์ด</h1></div>
+<div layout:fragment="content" class="space-y-8">
+
+  <!-- To-do counters -->
+  <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <a th:href="@{/admin/orders(status='PAYMENT_REVIEW')}" class="card group p-5 transition hover:border-ink"
+       th:classappend="${d.counts().get(T(com.skateshop.ordering.domain.OrderStatus).PAYMENT_REVIEW) > 0} ? 'border-accent ring-1 ring-accent'">
+      <p class="text-sm text-concrete-600">รอตรวจสลิป</p>
+      <p class="font-display text-5xl text-accent" th:text="${d.counts().get(T(com.skateshop.ordering.domain.OrderStatus).PAYMENT_REVIEW)}">3</p>
+      <p class="mt-1 text-xs text-concrete-500 group-hover:text-ink">ตรวจเลย →</p>
+    </a>
+    <a th:href="@{/admin/orders(status='PAID')}" class="card group p-5 transition hover:border-ink">
+      <p class="text-sm text-concrete-600">รอแพ็ก</p>
+      <p class="font-display text-5xl" th:text="${d.counts().get(T(com.skateshop.ordering.domain.OrderStatus).PAID)}">5</p>
+      <p class="mt-1 text-xs text-concrete-500 group-hover:text-ink">ชำระแล้ว ยังไม่เริ่มแพ็ก →</p>
+    </a>
+    <a th:href="@{/admin/orders(status='PROCESSING')}" class="card group p-5 transition hover:border-ink">
+      <p class="text-sm text-concrete-600">รอส่ง (บันทึกเลขพัสดุ)</p>
+      <p class="font-display text-5xl" th:text="${d.counts().get(T(com.skateshop.ordering.domain.OrderStatus).PROCESSING)}">2</p>
+      <p class="mt-1 text-xs text-concrete-500 group-hover:text-ink">กำลังแพ็ก →</p>
+    </a>
+    <a th:href="@{/admin/orders(status='PENDING_PAYMENT')}" class="card group p-5 transition hover:border-ink">
+      <p class="text-sm text-concrete-600">รอลูกค้าชำระ</p>
+      <p class="font-display text-5xl text-concrete-400" th:text="${d.counts().get(T(com.skateshop.ordering.domain.OrderStatus).PENDING_PAYMENT)}">4</p>
+      <p class="mt-1 text-xs text-concrete-500">หมดอายุอัตโนมัติใน 24 ชม.</p>
+    </a>
+  </section>
+
+  <!-- Sales -->
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="card grip-texture p-6 text-white">
+      <p class="text-sm text-white/60">ยอดขายวันนี้ (ยืนยันชำระแล้ว)</p>
+      <p class="font-display text-5xl" th:text="${d.salesToday().display()}">฿0</p>
+      <p class="text-sm text-white/60" th:text="|${d.ordersToday()} คำสั่งซื้อ|">0 คำสั่งซื้อ</p>
+    </div>
+    <div class="card p-6">
+      <p class="text-sm text-concrete-600">ยอดขายเดือนนี้</p>
+      <p class="font-display text-5xl" th:text="${d.salesMonth().display()}">฿0</p>
+      <p class="text-sm text-concrete-500" th:text="|${d.ordersMonth()} คำสั่งซื้อ|">0</p>
+    </div>
+  </section>
+
+  <div class="grid gap-6 xl:grid-cols-3">
+    <section class="card overflow-hidden xl:col-span-2">
+      <div class="flex items-center justify-between border-b border-concrete-200 px-5 py-4">
+        <h2 class="font-semibold">ต้องทำวันนี้</h2>
+        <a th:href="@{/admin/orders}" class="text-sm text-concrete-500 hover:text-ink">คำสั่งซื้อทั้งหมด →</a>
+      </div>
+      <div class="divide-y divide-concrete-100">
+        <div th:replace="~{:: todo('ตรวจสลิป', ${d.toReview()})}"></div>
+        <div th:replace="~{:: todo('แพ็กสินค้า', ${d.toPack()})}"></div>
+        <div th:replace="~{:: todo('บันทึกเลขพัสดุ', ${d.toShip()})}"></div>
+      </div>
+    </section>
+
+    <section class="card overflow-hidden">
+      <div class="flex items-center justify-between border-b border-concrete-200 px-5 py-4">
+        <h2 class="font-semibold">สินค้าใกล้หมด</h2>
+        <a th:href="@{/admin/inventory(low=true)}" class="text-sm text-concrete-500 hover:text-ink">ทั้งหมด →</a>
+      </div>
+      <p th:if="${#lists.isEmpty(d.lowStock())}" class="px-5 py-6 text-sm text-concrete-400">สต็อกปกติทุกรายการ ✓</p>
+      <ul class="divide-y divide-concrete-100">
+        <li th:each="r : ${d.lowStock()}">
+          <a th:href="@{/admin/inventory/{id}(id=${r.variantId()})}" class="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-concrete-50">
+            <span class="min-w-0">
+              <span class="block truncate font-medium" th:text="${r.label()}">Deck · 8.25</span>
+              <span class="text-xs text-concrete-500" th:text="${r.sku()}">SKU</span>
+            </span>
+            <span class="badge" th:classappend="${r.available() <= 0} ? 'bg-danger-50 text-danger' : 'bg-warn-50 text-warn'"
+                  th:text="|เหลือ ${r.available()}|">เหลือ 1</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+<div th:fragment="todo(title, orders)" class="px-5 py-4">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-concrete-500" th:text="${title}">ตรวจสลิป</p>
+  <p th:if="${#lists.isEmpty(orders)}" class="text-sm text-concrete-400">ไม่มีรายการ ✓</p>
+  <ul class="space-y-1">
+    <li th:each="o : ${orders}">
+      <a th:href="@{/admin/orders/{n}(n=${o.orderNumber()})}" class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-concrete-50">
+        <span class="font-mono font-semibold" th:text="${o.orderNumber()}">SK-</span>
+        <span class="min-w-0 flex-1 truncate text-concrete-600" th:text="${o.customerName()}">Jay</span>
+        <span th:if="${o.amountMismatch()}" class="badge bg-danger-50 text-danger">ยอดไม่ตรง</span>
+        <span class="font-semibold" th:text="${o.total().display()}">฿</span>
+        <span class="hidden w-24 text-right text-xs text-concrete-400 sm:block" th:text="${@thaiTime.ago(o.placedAt())}">10 นาที</span>
+      </a>
+    </li>
+  </ul>
+</div>
+</body>
+</html>

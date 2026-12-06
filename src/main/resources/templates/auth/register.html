@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/storefront}">
+<head><title>สมัครสมาชิก</title></head>
+<body>
+<main layout:fragment="content" class="container-x py-10 md:py-16">
+  <div class="mx-auto max-w-md">
+    <p class="eyebrow">Join the crew</p>
+    <h1 class="display mt-2 text-4xl md:text-5xl">สมัครสมาชิก</h1>
+    <p class="mt-2 text-sm text-concrete-600">ใช้เวลาไม่ถึงนาที · ตะกร้าของคุณจะถูกย้ายเข้าบัญชีอัตโนมัติ</p>
+
+    <form th:action="@{/register}" th:object="${form}" method="post" class="mt-8 space-y-4" novalidate>
+      <input type="hidden" name="redirect" th:value="${redirect}">
+      <div>
+        <label class="label" for="fullName">ชื่อ-นามสกุล</label>
+        <input id="fullName" th:field="*{fullName}" autocomplete="name" class="input" th:errorclass="input-error">
+        <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+      </div>
+      <div>
+        <label class="label" for="email">อีเมล</label>
+        <input id="email" th:field="*{email}" type="email" autocomplete="email" class="input" th:errorclass="input-error">
+        <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+      </div>
+      <div>
+        <label class="label" for="password">รหัสผ่าน</label>
+        <input id="password" th:field="*{password}" type="password" autocomplete="new-password" class="input" th:errorclass="input-error">
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+        <p class="mt-1 text-xs text-concrete-500" th:unless="${#fields.hasErrors('password')}">อย่างน้อย 8 ตัวอักษร</p>
+      </div>
+      <label class="flex items-start gap-3 text-sm">
+        <input type="checkbox" th:field="*{acceptTerms}" class="mt-0.5 h-4 w-4 accent-ink">
+        <span>ฉันยอมรับ <a th:href="@{/pages/terms}" class="link" target="_blank">เงื่อนไขการใช้บริการ</a> และ <a th:href="@{/pages/privacy}" class="link" target="_blank">นโยบายความเป็นส่วนตัว</a></span>
+      </label>
+      <p class="field-error" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}"></p>
+      <button class="btn-primary btn-block py-3.5">สมัครสมาชิก</button>
+    </form>
+    <p class="mt-6 text-center text-sm text-concrete-600">มีบัญชีแล้ว?
+      <a th:href="@{/login(redirect=${redirect})}" class="font-semibold text-ink underline underline-offset-4">เข้าสู่ระบบ</a></p>
+  </div>
+</main>
+</body>
+</html>

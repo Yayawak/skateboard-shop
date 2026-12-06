@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>แบรนด์</title></head>
+<body>
+<div layout:fragment="header"><h1 class="text-lg font-semibold">แบรนด์ <span class="text-concrete-400" th:text="|(${#lists.size(brands)})|"></span></h1></div>
+<div layout:fragment="content" class="grid gap-6 lg:grid-cols-3">
+  <section class="card overflow-x-auto lg:col-span-2">
+    <table class="table min-w-[560px]">
+      <thead><tr><th>แบรนด์</th><th class="text-right">สินค้า</th><th>Popular</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${brands}" x-data="{ edit: false }">
+          <td>
+            <div x-show="!edit" class="flex items-center gap-3">
+              <img th:if="${b.logoKey() != null}" th:src="|/media/${b.logoKey()}|" alt="" class="h-8 w-8 object-contain">
+              <span class="font-medium" th:text="${b.name()}">Baker</span>
+            </div>
+            <form x-show="edit" x-cloak th:action="@{/admin/brands}" method="post" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+              <input type="hidden" name="id" th:value="${b.id()}">
+              <input name="name" th:value="${b.name()}" class="input w-40 py-1.5">
+              <label class="flex items-center gap-1 text-xs"><input type="checkbox" name="featured" value="true" th:checked="${b.featured()}" class="accent-ink"> Popular</label>
+              <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="text-xs">
+              <button class="btn-primary btn-sm">บันทึก</button>
+            </form>
+          </td>
+          <td class="text-right" th:text="${b.productCount()}">3</td>
+          <td><span th:if="${b.featured()}" class="badge bg-accent-50 text-accent-dark">★</span></td>
+          <td class="whitespace-nowrap text-right">
+            <button type="button" class="btn-ghost btn-sm" @click="edit = !edit" x-text="edit ? 'ปิด' : 'แก้ไข'">แก้ไข</button>
+            <form th:if="${b.productCount() == 0}" th:action="@{/admin/brands/{id}/delete(id=${b.id()})}" method="post" class="inline" onsubmit="return confirm('ลบแบรนด์นี้?')"><button class="btn-ghost btn-sm text-danger">ลบ</button></form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <form th:action="@{/admin/brands}" method="post" enctype="multipart/form-data" class="card h-fit space-y-3 p-5">
+    <h2 class="font-semibold">+ เพิ่มแบรนด์</h2>
+    <div><label class="label" for="name">ชื่อแบรนด์</label><input id="name" name="name" required class="input"></div>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" value="true" class="h-4 w-4 accent-ink"> แสดงใน Popular brands</label>
+    <div><label class="label" for="logo">โลโก้ (ไม่บังคับ)</label><input id="logo" type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="text-sm"></div>
+    <button class="btn-primary btn-block">เพิ่ม</button>
+  </form>
+</div>
+</body>
+</html>

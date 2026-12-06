@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title layout:title-pattern="$CONTENT_TITLE · $LAYOUT_TITLE">SLAB SKATE SUPPLY</title>
+  <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<!-- Error pages: no model-dependent header (the error request may not have one). -->
+<body class="flex min-h-screen flex-col">
+  <header class="border-b border-concrete-200">
+    <div class="container-x flex h-16 items-center">
+      <a th:href="@{/}" class="flex items-center gap-2">
+        <span class="grid h-9 w-9 -rotate-6 place-items-center rounded-md bg-ink font-display text-lg text-accent">S</span>
+        <span class="display text-[22px]">SLAB SKATE SUPPLY</span>
+      </a>
+    </div>
+  </header>
+  <div class="flex-1"><main layout:fragment="content"></main></div>
+</body>
+</html>

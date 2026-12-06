@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- status = OrderStatus -->
+<span th:fragment="badge(status)" class="badge whitespace-nowrap"
+      th:classappend="${status.name() == 'PENDING_PAYMENT'} ? 'bg-warn-50 text-warn' :
+                      (${status.name() == 'PAYMENT_REVIEW'} ? 'bg-accent-50 text-accent-dark' :
+                      (${status.name() == 'PAID' or status.name() == 'PROCESSING'} ? 'bg-concrete-100 text-ink' :
+                      (${status.name() == 'SHIPPED'} ? 'bg-ink text-white' :
+                      (${status.name() == 'COMPLETED'} ? 'bg-success-50 text-success' : 'bg-concrete-100 text-concrete-500'))))">
+  <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+  <span th:text="#{order.status.__${status.name()}__}">รอชำระเงิน</span>
+</span>
+
+<!-- Five-step customer timeline (docs/04 §4) -->
+<ol th:fragment="timeline(status)" class="grid grid-cols-5 gap-1 text-center text-[11px] sm:text-xs"
+    th:with="step=${status.timelineStep()}">
+  <li th:each="label, it : ${ {'สั่งซื้อ', 'ชำระเงิน', 'เตรียมจัดส่ง', 'จัดส่ง', 'สำเร็จ'} }" class="relative">
+    <div class="mx-auto mb-2 h-1.5 rounded-full"
+         th:classappend="${step >= it.count} ? (${step == it.count and step < 5} ? 'bg-accent' : 'bg-ink') : 'bg-concrete-200'"></div>
+    <span th:classappend="${step >= it.count} ? 'font-semibold text-ink' : 'text-concrete-400'" th:text="${label}">สั่งซื้อ</span>
+  </li>
+</ol>
+</body>
+</html>

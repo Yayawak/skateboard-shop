@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<th:block th:fragment="header">
+
+  <!-- Unpaid order reminder (customer only) -->
+  <div th:if="${pendingOrder != null}" class="bg-accent text-white">
+    <div class="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center text-sm">
+      <span>คุณมีคำสั่งซื้อ <strong th:text="${pendingOrder.orderNumber()}">SK-…</strong> รอชำระเงิน
+        <span th:if="${pendingOrder.paymentDueAt() != null}">· เหลือเวลา <strong th:text="${@thaiTime.remaining(pendingOrder.paymentDueAt())}">5 ชม.</strong></span>
+      </span>
+      <a th:href="@{/orders/{n}/pay(n=${pendingOrder.orderNumber()})}" class="font-semibold underline underline-offset-4">ชำระเลย →</a>
+    </div>
+  </div>
+
+  <!-- Promo marquee -->
+  <div class="overflow-hidden bg-ink text-[13px] text-white" aria-label="โปรโมชัน">
+    <div class="flex w-max animate-marquee gap-12 whitespace-nowrap py-2 hover:[animation-play-state:paused]">
+      <th:block th:each="round : ${#numbers.sequence(1, 2)}">
+        <span>ส่งฟรีเมื่อซื้อครบ <strong th:text="'฿' + ${#numbers.formatInteger(freeShippingThreshold ?: 2500, 0, 'COMMA')}">฿2,500</strong></span>
+        <span class="text-accent">●</span>
+        <span>แพ็กกล่องยาวกันกระแทกสำหรับเด็คทุกแผ่น</span>
+        <span class="text-accent">●</span>
+        <span>โอนจ่าย / PromptPay · ตรวจสลิปภายในวัน</span>
+        <span class="text-accent">●</span>
+        <span>สั่งก่อน 14:00 ส่งวันนี้ (จ.–ส.)</span>
+        <span class="text-accent">●</span>
+      </th:block>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-concrete-200 bg-white/95 backdrop-blur"
+          x-data="{ mega: null, search: false, mobile: false }"
+          @keydown.escape.window="mega = null; search = false; mobile = false"
+          @mouseleave="mega = null">
+    <div class="container-x flex h-16 items-center gap-4 lg:h-[72px]">
+      <!-- Mobile menu button -->
+      <button class="-ml-2 rounded-full p-2 hover:bg-concrete-100 lg:hidden" @click="mobile = true" aria-label="เมนู">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <!-- Logo -->
+      <a th:href="@{/}" class="flex shrink-0 items-center gap-2" aria-label="หน้าแรก">
+        <span class="grid h-9 w-9 -rotate-6 place-items-center rounded-md bg-ink font-display text-lg text-accent">S</span>
+        <span class="display hidden text-[22px] sm:block" th:text="${shop?.name} ?: 'SLAB SKATE SUPPLY'">SLAB SKATE SUPPLY</span>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="mx-auto hidden h-full items-stretch lg:flex" aria-label="หมวดสินค้า">
+        <a th:href="@{/new}" class="flex items-center px-3 text-[15px] font-semibold hover:text-accent" @mouseenter="mega = null">NEW</a>
+        <th:block th:each="root : ${navCategories}">
+          <a th:href="@{/c/{s}(s=${root.slug()})}"
+             class="relative flex items-center px-3 text-[15px] font-semibold uppercase hover:text-accent"
+             th:x-on:mouseenter="|mega = '${root.slug()}'|"
+             th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/c/' + root.slug())} ? 'text-accent'"
+             th:text="${root.name()}">Parts</a>
+        </th:block>
+        <a th:href="@{/brands}" class="flex items-center px-3 text-[15px] font-semibold hover:text-accent" @mouseenter="mega = 'brands'">BRANDS</a>
+        <a th:href="@{/sale}" class="flex items-center px-3 text-[15px] font-semibold text-accent hover:text-accent-dark" @mouseenter="mega = null">SALE</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="ml-auto flex items-center gap-1 lg:ml-0">
+        <button class="flex items-center gap-2 rounded-full p-2 hover:bg-concrete-100 lg:bg-concrete-100 lg:px-4 lg:hover:bg-concrete-200"
+                @click="search = true; $nextTick(() => $refs.q.focus())" aria-label="ค้นหา">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="hidden whitespace-nowrap text-sm text-concrete-600 2xl:inline">ค้นหาเด็ค ล้อ แบรนด์…</span>
+        </button>
+
+        <!-- Account -->
+        <div class="relative" sec:authorize="isAuthenticated()" x-data="{ open: false }" @click.outside="open = false">
+          <button class="flex items-center gap-2 rounded-full p-2 text-sm hover:bg-concrete-100" @click="open = !open" aria-label="บัญชีของฉัน">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+            <span class="hidden md:inline">สวัสดี, <strong sec:authentication="principal.firstName">Jay</strong></span>
+          </button>
+          <div x-show="open" x-cloak x-transition.origin.top.right
+               class="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-concrete-200 bg-white py-2 text-sm shadow-xl">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="block px-4 py-2 font-semibold text-accent hover:bg-concrete-50">หลังร้าน (Admin)</a>
+            <a th:href="@{/account/orders}" class="block px-4 py-2 hover:bg-concrete-50">คำสั่งซื้อของฉัน</a>
+            <a th:href="@{/account/addresses}" class="block px-4 py-2 hover:bg-concrete-50">ที่อยู่จัดส่ง</a>
+            <a th:href="@{/account/profile}" class="block px-4 py-2 hover:bg-concrete-50">โปรไฟล์</a>
+            <form th:action="@{/logout}" method="post" class="border-t border-concrete-100 mt-2 pt-2">
+              <button class="block w-full px-4 py-2 text-left hover:bg-concrete-50">ออกจากระบบ</button>
+            </form>
+          </div>
+        </div>
+        <div class="hidden items-center gap-1 text-sm md:flex" sec:authorize="!isAuthenticated()">
+          <a th:href="@{/login}" class="whitespace-nowrap rounded-full px-3 py-2 font-medium hover:bg-concrete-100">เข้าสู่ระบบ</a>
+          <span class="text-concrete-300">|</span>
+          <a th:href="@{/register}" class="whitespace-nowrap rounded-full px-3 py-2 font-medium hover:bg-concrete-100">สมัครสมาชิก</a>
+        </div>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="rounded-full p-2 hover:bg-concrete-100 md:hidden" aria-label="เข้าสู่ระบบ">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        </a>
+
+        <!-- Bag -->
+        <a th:href="@{/bag}" class="relative rounded-full p-2 hover:bg-concrete-100" aria-label="ตะกร้า"
+           hx-get="/bag/drawer" hx-target="#bag-drawer" hx-swap="innerHTML">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span th:replace="~{fragments/bag :: count(${bagCount})}"></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mega menus (desktop) -->
+    <th:block th:each="root : ${navCategories}">
+      <div th:x-show="|mega === '${root.slug()}'|" x-cloak
+           x-transition:enter="transition duration-150" x-transition:enter-start="opacity-0 -translate-y-1"
+           class="absolute inset-x-0 top-full hidden border-b border-concrete-200 bg-white shadow-xl lg:block">
+        <div class="container-x grid grid-cols-12 gap-8 py-10">
+          <div class="col-span-8 grid grid-cols-3 gap-x-8 gap-y-3">
+            <a th:href="@{/c/{s}(s=${root.slug()})}" class="col-span-3 mb-2 font-display text-3xl uppercase hover:text-accent">
+              <span th:text="${root.name()}">Parts</span> <span class="text-accent">→</span>
+            </a>
+            <a th:each="child : ${root.children()}" th:href="@{/c/{s}(s=${child.slug()})}"
+               class="text-[15px] text-concrete-800 hover:text-accent" th:text="${child.name()}">Wheels</a>
+            <p th:if="${#lists.isEmpty(root.children())}" class="col-span-3 text-concrete-600">ดูสินค้าทั้งหมดในหมวดนี้</p>
+          </div>
+          <a th:href="@{/c/{s}(s=${root.slug()})}" class="concrete-texture group col-span-4 flex items-end justify-between overflow-hidden rounded-2xl p-6">
+            <div>
+              <p class="eyebrow">Shop</p>
+              <p class="display text-4xl" th:text="${root.name()}">Parts</p>
+            </div>
+            <div class="h-28 w-28 transition group-hover:rotate-6">
+              <div th:replace="~{fragments/art :: art(${root.art()}, ${root.hue()}, 'tile')}"></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </th:block>
+    <div x-show="mega === 'brands'" x-cloak x-transition:enter="transition duration-150" x-transition:enter-start="opacity-0"
+         class="absolute inset-x-0 top-full hidden border-b border-concrete-200 bg-white shadow-xl lg:block">
+      <div class="container-x py-10">
+        <div class="mb-6 flex items-baseline justify-between">
+          <p class="display text-3xl">Popular brands</p>
+          <a th:href="@{/brands}" class="text-sm font-semibold hover:text-accent">ดูทุกแบรนด์ A–Z →</a>
+        </div>
+        <div class="grid grid-cols-6 gap-3">
+          <a th:each="b : ${navBrands}" th:href="@{/brands/{s}(s=${b.slug()})}"
+             class="flex h-20 items-center justify-center rounded-xl border border-concrete-200 font-display text-xl uppercase tracking-wide text-concrete-800 transition hover:-rotate-2 hover:border-ink hover:text-ink">
+            <img th:if="${b.logoKey() != null}" th:src="|/media/${b.logoKey()}|" th:alt="${b.name()}" class="max-h-10 max-w-[70%] object-contain">
+            <span th:if="${b.logoKey() == null}" th:text="${b.name()}">Baker</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search overlay -->
+    <div x-show="search" x-cloak class="fixed inset-0 z-50" role="dialog" aria-label="ค้นหา">
+      <div class="absolute inset-0 bg-ink/40" @click="search = false"></div>
+      <div class="relative bg-white shadow-2xl" x-show="search" x-transition:enter="transition duration-200" x-transition:enter-start="-translate-y-4 opacity-0">
+        <div class="container-x py-6">
+          <form th:action="@{/search}" method="get" class="flex items-center gap-3">
+            <svg class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input x-ref="q" type="search" name="q" autocomplete="off" placeholder="ค้นหาเด็ค ทรัค ล้อ แบรนด์ หรือ SKU"
+                   class="w-full border-0 bg-transparent text-xl outline-none placeholder:text-concrete-400 md:text-2xl"
+                   hx-get="/search/suggest" hx-trigger="input changed delay:250ms" hx-target="#search-suggestions">
+            <button type="button" class="btn-ghost" @click="search = false">ยกเลิก</button>
+          </form>
+          <div id="search-suggestions" class="mt-4"></div>
+          <div class="mt-4 flex flex-wrap gap-2 text-sm">
+            <span class="text-concrete-500">ยอดนิยม:</span>
+            <a th:href="@{/search(q='deck')}" class="chip">deck</a>
+            <a th:href="@{/search(q='Spitfire')}" class="chip">Spitfire</a>
+            <a th:href="@{/search(q='8.25')}" class="chip">8.25"</a>
+            <a th:href="@{/search(q='Bones')}" class="chip">Bones</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile drawer -->
+    <div x-show="mobile" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-label="เมนู" x-data="{ level: null }">
+      <div class="absolute inset-0 bg-ink/40" @click="mobile = false"></div>
+      <aside class="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-white" x-show="mobile"
+             x-transition:enter="transition duration-200" x-transition:enter-start="-translate-x-full">
+        <div class="flex h-16 items-center justify-between border-b border-concrete-200 px-4">
+          <button x-show="level" @click="level = null" class="flex items-center gap-1 text-sm font-medium">← ทั้งหมด</button>
+          <span x-show="!level" class="display text-xl" th:text="${shop?.name}">SLAB</span>
+          <button @click="mobile = false" class="rounded-full p-2 hover:bg-concrete-100" aria-label="ปิด">✕</button>
+        </div>
+        <nav class="flex-1 overflow-y-auto px-4 py-4">
+          <div x-show="!level" class="space-y-1">
+            <a th:href="@{/new}" class="block py-3 font-display text-2xl uppercase">New</a>
+            <button th:each="root : ${navCategories}" th:x-on:click="|level = '${root.slug()}'|"
+                    class="flex w-full items-center justify-between py-3 text-left font-display text-2xl uppercase">
+              <span th:text="${root.name()}">Parts</span><span class="text-concrete-400">›</span>
+            </button>
+            <a th:href="@{/brands}" class="block py-3 font-display text-2xl uppercase">Brands</a>
+            <a th:href="@{/sale}" class="block py-3 font-display text-2xl uppercase text-accent">Sale</a>
+          </div>
+          <th:block th:each="root : ${navCategories}">
+            <div th:x-show="|level === '${root.slug()}'|" class="space-y-1">
+              <p class="display mb-2 text-3xl" th:text="${root.name()}">Parts</p>
+              <a th:href="@{/c/{s}(s=${root.slug()})}" class="block py-2.5 font-semibold">ดูทั้งหมด</a>
+              <a th:each="child : ${root.children()}" th:href="@{/c/{s}(s=${child.slug()})}" class="block py-2.5" th:text="${child.name()}">Wheels</a>
+            </div>
+          </th:block>
+        </nav>
+        <div class="border-t border-concrete-200 p-4" sec:authorize="!isAuthenticated()">
+          <p class="mb-3 text-sm text-concrete-600">เป็นสมาชิกเพื่อติดตามคำสั่งซื้อได้ทุกที่</p>
+          <div class="flex gap-2">
+            <a th:href="@{/register}" class="btn-primary flex-1">สมัครสมาชิก</a>
+            <a th:href="@{/login}" class="btn-outline flex-1">เข้าสู่ระบบ</a>
+          </div>
+        </div>
+        <div class="border-t border-concrete-200 p-4 text-sm" sec:authorize="isAuthenticated()">
+          <a th:href="@{/account/orders}" class="block py-2">คำสั่งซื้อของฉัน</a>
+          <a th:href="@{/account/addresses}" class="block py-2">ที่อยู่จัดส่ง</a>
+          <form th:action="@{/logout}" method="post"><button class="py-2 text-concrete-600">ออกจากระบบ</button></form>
+        </div>
+      </aside>
+    </div>
+  </header>
+</th:block>
+</body>
+</html>

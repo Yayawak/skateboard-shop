@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/minimal}">
+<head><title>หาไม่เจอ</title></head>
+<body>
+<main layout:fragment="content" class="container-x flex flex-col items-center py-24 text-center">
+  <div class="h-40 w-40 rotate-12 opacity-80"><div th:replace="~{fragments/art :: art('deck', 18, 'hero')}"></div></div>
+  <p class="display mt-6 text-7xl md:text-9xl">404</p>
+  <h1 class="mt-2 text-xl font-semibold">หาไม่เจอ</h1>
+  <p class="mt-2 max-w-md text-concrete-600">หน้านี้อาจถูกย้ายหรือไม่มีอยู่ — ลองค้นหาหรือกลับไปหน้าแรก</p>
+  <div class="mt-8 flex gap-3">
+    <a th:href="@{/}" class="btn-primary">กลับหน้าแรก</a>
+    <a th:href="@{/shop}" class="btn-outline">ดูสินค้าทั้งหมด</a>
+  </div>
+</main>
+</body>
+</html>
